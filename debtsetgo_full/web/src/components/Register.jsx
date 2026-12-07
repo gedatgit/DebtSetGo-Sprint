@@ -52,8 +52,8 @@ export default function Register() {
         setTimeout(() => {
           navigate("/login");
         }, 800);
-      } else if (res.message) {
-        setError(res.message);
+      } else if (res.error || res.message) {
+        setError(res.error || res.message);
       } else {
         setError("Registration failed. Please check your input.");
       }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { compareWhatIf } from "../api";
+import { DemoNotice } from "./DemoBadge";
 
 export default function WhatIfSimulator({ userId }) {
   const [initialAmount, setInitialAmount] = useState("");
@@ -72,6 +73,7 @@ export default function WhatIfSimulator({ userId }) {
   return (
     <div>
       <h2>What-If Simulator</h2>
+      <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Compare &quot;just saving&quot; vs. investing over time. If you leave rates empty, we use 2% for savings and 0–20% for investing.
       </p>

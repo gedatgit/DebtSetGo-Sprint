@@ -1,5 +1,7 @@
 import express from "express";
 import { db } from "../db.js";
+import { asyncHandler } from "../lib/errors.js";
+import { oneOf } from "../lib/validate.js";
 
 const router = express.Router();
 
@@ -94,16 +96,17 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
 }
 
 // POST /api/credit/coach
-// body: { userId, hasCard, paysOnTime, utilization, numCards }
-router.post("/coach", async (req, res) => {
-  try {
-    const { userId, hasCard, paysOnTime, utilization, numCards } = req.body;
+// body: { hasCard, paysOnTime, utilization, numCards }  (user comes from the login token)
+router.post(
+  "/coach",
+  asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const hasCard = !!req.body.hasCard;
+    const paysOnTime = oneOf(req.body.paysOnTime, "paysOnTime", ["always", "sometimes", "rarely"]);
+    const utilization = oneOf(req.body.utilization, "utilization", ["low", "medium", "high", "unknown"]);
+    const numCards = oneOf(req.body.numCards, "numCards", ["none", "one", "few", "many"]);
 
-    if (!userId) {
-      return res.status(400).json({ error: "userId is required" });
-    }
-
-    // 尝试拿一点用户背景信息（名字、州），用于前端展示
+    // Optional user context (name, state) for display
     let profile = null;
     try {
       const [rows] = await db.execute(
@@ -113,35 +116,20 @@ router.post("/coach", async (req, res) => {
          WHERE u.user_id = ?`,
         [userId]
       );
-      if (rows.length) {
-        profile = rows[0];
-      }
+      if (rows.length) profile = rows[0];
     } catch (e) {
       console.warn("Failed to load profile for credit coach:", e);
     }
 
-    const plan = buildCreditPlan({
-      hasCard: !!hasCard,
-      paysOnTime,
-      utilization,
-      numCards
-    });
+    const plan = buildCreditPlan({ hasCard, paysOnTime, utilization, numCards });
 
     res.json({
       profile,
-      input: {
-        hasCard,
-        paysOnTime,
-        utilization,
-        numCards
-      },
+      input: { hasCard, paysOnTime, utilization, numCards },
       tips: plan.tips,
-      reminders: plan.reminders
+      reminders: plan.reminders,
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to generate credit coaching plan" });
-  }
-});
+  })
+);
 
 export default router;

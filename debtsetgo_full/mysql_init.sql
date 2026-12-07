@@ -45,6 +45,23 @@ CREATE TABLE IF NOT EXISTS achievements (
 ) ENGINE=InnoDB;
 
 -- ===========================================================
+-- INCOME HISTORY (income.js)
+-- One row per month in which the user's monthly income changed.
+-- The income for any month = the latest row with effective_month <= that month,
+-- so a new value never rewrites earlier months.
+-- ===========================================================
+CREATE TABLE IF NOT EXISTS income_history (
+    income_id       INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,
+    effective_month DATE NOT NULL,            -- always the 1st of the month
+    amount          DECIMAL(12,2) NOT NULL,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+    UNIQUE KEY unique_income_per_month (user_id, effective_month)
+) ENGINE=InnoDB;
+
+-- ===========================================================
 -- GOAL PLANNER (AI Goal Planner)
 -- ===========================================================
 CREATE TABLE IF NOT EXISTS goals (

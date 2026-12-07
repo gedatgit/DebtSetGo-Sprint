@@ -1,5 +1,7 @@
 import express from "express";
 import { db } from "../db.js";
+import { asyncHandler } from "../lib/errors.js";
+import { number, oneOf } from "../lib/validate.js";
 
 const router = express.Router();
 
@@ -98,15 +100,17 @@ function filterOptions({ riskProfile, horizonYears, needsLiquidity }) {
 }
 
 // POST /api/investments/recommend
-// body: { userId, monthlyAmount, riskProfile, horizonYears, needsLiquidity }
-router.post("/recommend", async (req, res) => {
-  try {
-    const { userId, monthlyAmount, riskProfile, horizonYears, needsLiquidity } =
-      req.body;
-
-    if (!userId) {
-      return res.status(400).json({ error: "userId is required" });
-    }
+// body: { monthlyAmount, riskProfile, horizonYears, needsLiquidity }  (user from login token)
+router.post(
+  "/recommend",
+  asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const riskProfile = oneOf(req.body.riskProfile, "riskProfile", ["Conservative", "Balanced", "Growth"], {
+      required: true,
+    });
+    const monthlyAmount = number(req.body.monthlyAmount, "monthlyAmount", { min: 0, max: 1e7, required: false });
+    const horizonYears = number(req.body.horizonYears, "horizonYears", { min: 0, max: 100, required: false });
+    const needsLiquidity = !!req.body.needsLiquidity;
 
     // 可选：读取用户资料（年龄/州/收入）增强文案
     let profile = null;
@@ -152,10 +156,7 @@ router.post("/recommend", async (req, res) => {
           "This is a simplified estimate for educational purposes only, not real financial advice.",
       },
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to generate investment suggestions" });
-  }
-});
+  })
+);
 
 export default router;

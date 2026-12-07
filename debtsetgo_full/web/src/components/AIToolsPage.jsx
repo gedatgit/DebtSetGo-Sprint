@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { Sparkles, Calculator, TrendingUp, BookOpen, MessageCircle, Brain } from "lucide-react";
+import DemoBadge, { DemoNotice } from "./DemoBadge";
+
+// Tools that are still rule-based / not real AI yet get a DEMO badge.
+const DEMO_TOOLS = new Set(['credit-coach', 'tax-advisor', 'investments', 'what-if', 'ai-mistakes']);
 
 export default function AIToolsPage() {
   const navigate = useNavigate();
@@ -78,6 +82,9 @@ export default function AIToolsPage() {
       <div>
         <h1 className="text-3xl font-bold text-slate-900">AI Tools</h1>
         <p className="text-slate-600 mt-1">Access powerful AI-powered financial tools and insights</p>
+        <DemoNotice variant="work">
+          The AI tools are rule-based for now; the AI versions are being built. Educational only, not financial advice.
+        </DemoNotice>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -93,6 +100,7 @@ export default function AIToolsPage() {
                 <Icon className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-semibold text-slate-900 mb-2">{tool.title}</h3>
+              {DEMO_TOOLS.has(tool.id) && <DemoBadge variant="work" size="sm" className="mb-2" />}
               <p className="text-slate-600 text-sm leading-relaxed">{tool.description}</p>
               <button
                 className="mt-4 w-full px-4 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"

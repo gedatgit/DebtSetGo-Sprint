@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getCreditCoachingPlan } from "../api";
+import { DemoNotice } from "./DemoBadge";
 
 export default function AICreditCoach({ userId }) {
   const [hasCard, setHasCard] = useState("yes");
@@ -41,6 +42,7 @@ export default function AICreditCoach({ userId }) {
   return (
     <div>
       <h2>AI Credit Coach</h2>
+      <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Get simple, student-friendly tips and reminders to build a strong credit history.
       </p>

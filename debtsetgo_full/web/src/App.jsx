@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Routes,
   Route,
   Navigate,
+  Outlet,
   useNavigate,
-  Link,
 } from "react-router-dom";
+import { getToken, clearSession } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Landing from "./components/Landing";
@@ -25,15 +26,19 @@ import WhatIfSimulator from "./components/WhatIfSimulator";
 import AIMistakeLearner from "./components/AIMistakeLearner";
 import MembershipPlans from "./components/MembershipPlans";
 import MembershipCheckout from "./components/MembershipCheckout";
+import { DemoNotice } from "./components/DemoBadge";
 
 import "./styles.css";
 
-/* 顶栏 + 布局（登录后页面通用外壳） */
-function AppLayout({ userId, userName, onLogout, children }) {
+/* Navbar + page container shared by every logged-in page.
+   Used as a layout route: the matched child route renders in <Outlet />. */
+function AppLayout({ userName, onLogout }) {
   return (
     <div className="bg-slate-50 min-h-screen">
       <Navbar userName={userName} onLogout={onLogout} />
-      <div className="max-w-6xl mx-auto px-4 py-6">{children}</div>
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        <Outlet />
+      </div>
     </div>
   );
 }
@@ -133,6 +138,7 @@ function SmartPaymentsPage() {
   return (
     <>
       <h2>Smart Payment Suggestions</h2>
+      <DemoNotice variant="work">Placeholder page: this feature has not been built yet.</DemoNotice>
       <p>
         Get recommendations for which card to use and when to pay to optimize
         rewards and credit health.
@@ -141,35 +147,57 @@ function SmartPaymentsPage() {
   );
 }
 
-/* App 主组件 */
+/* Main App component */
 export default function App() {
-  const storedUserId =
-    typeof window !== "undefined" ? localStorage.getItem("userId") : null;
-  const storedUserName =
-    typeof window !== "undefined" ? localStorage.getItem("userName") : null;
+  // A session needs both the userId and the login token. Older sessions saved
+  // before tokens were used have only userId, so they are treated as logged out.
+  const hasSession = () => Boolean(getToken() && localStorage.getItem("userId"));
 
-  const [userId, setUserId] = useState(storedUserId);
-  const [userName, setUserName] = useState(storedUserName);
+  const [userId, setUserId] = useState(() =>
+    hasSession() ? localStorage.getItem("userId") : null
+  );
+  const [userName, setUserName] = useState(() =>
+    hasSession() ? localStorage.getItem("userName") : null
+  );
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
+  const handleLogout = useCallback(() => {
+    clearSession();
     setUserId(null);
     setUserName(null);
     navigate("/");
-  };
+  }, [navigate]);
 
-  /* 未登录：允许访问登录 / 注册 / 首页 */
+  // api.js fires this when the server answers 401 (token expired or invalid)
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    const onExpired = () => {
+      clearSession();
+      setUserId(null);
+      setUserName(null);
+      setSessionExpired(true);
+    };
+    window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
+  }, []);
+
+  // Redirect only after the logged-out routes are rendered; navigating inside
+  // the handler would hit the logged-in "/login" -> "/app" redirect first.
+  useEffect(() => {
+    if (sessionExpired && !userId) {
+      setSessionExpired(false);
+      navigate("/login", { replace: true });
+    }
+  }, [sessionExpired, userId, navigate]);
+
+  /* Logged out: only home, login and register */
   if (!userId) {
     return (
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route
           path="/login"
-          element={
-            <Login setUserId={setUserId} setUserName={setUserName} />
-          }
+          element={<Login setUserId={setUserId} setUserName={setUserName} />}
         />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -177,228 +205,35 @@ export default function App() {
     );
   }
 
-  /* 已登录：使用带顶栏的布局 + dashboard 作为主界面 */
+  /* Logged in: every page shares AppLayout (navbar + container) */
   return (
     <Routes>
-      {/* 默认 / 重定向到 /app */}
       <Route path="/" element={<Navigate to="/app" replace />} />
       <Route path="/login" element={<Navigate to="/app" replace />} />
 
-      <Route
-        path="/app"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <Dashboard
-              userId={userId}
-              userName={userName}
-              navigate={navigate}
-            />
-          </AppLayout>
-        }
-      />
+      <Route element={<AppLayout userName={userName} onLogout={handleLogout} />}>
+        <Route path="/app" element={<Dashboard userId={userId} userName={userName} />} />
+        <Route path="/goals" element={<GoalsPage userId={userId} />} />
+        <Route path="/transactions" element={<TransactionsPage userId={userId} />} />
+        <Route path="/ai-tools" element={<AIToolsPage />} />
+        <Route path="/profile" element={<Profile userId={userId} setUserName={setUserName} />} />
+        <Route path="/profile/edit" element={<EditProfile userId={userId} />} />
 
-      <Route
-        path="/goals"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <GoalsPage userId={userId} />
-          </AppLayout>
-        }
-      />
+        {/* Feature pages */}
+        <Route path="/credit-coach" element={<AICreditCoach userId={userId} />} />
+        <Route path="/tax-advisor" element={<TaxAdvisor userId={userId} />} />
+        <Route path="/investments" element={<InvestmentRecommender userId={userId} />} />
+        <Route path="/what-if" element={<WhatIfSimulator userId={userId} />} />
+        <Route path="/ai-mistakes" element={<AIMistakeLearner />} />
+        <Route path="/library" element={<EducationalLibrary />} />
+        <Route path="/forum" element={<PeerForum userId={userId} userName={userName} />} />
+        <Route path="/smart-payments" element={<SmartPaymentsPage />} />
 
-      <Route
-        path="/transactions"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <TransactionsPage userId={userId} />
-          </AppLayout>
-        }
-      />
+        {/* Membership */}
+        <Route path="/membership" element={<MembershipPlans userId={userId} />} />
+        <Route path="/membership/checkout" element={<MembershipCheckout userId={userId} />} />
+      </Route>
 
-      <Route
-        path="/ai-tools"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <AIToolsPage />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/profile"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <Profile userId={userId} setUserName={setUserName} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/profile/edit"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <EditProfile userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      {/* 功能页面：都用 AppLayout 包裹 */}
-      <Route
-        path="/credit-coach"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <AICreditCoach userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/tax-advisor"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <TaxAdvisor userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/investments"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <InvestmentRecommender userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/what-if"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <WhatIfSimulator userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/ai-mistakes"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <AIMistakeLearner />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/library"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <EducationalLibrary />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/forum"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <PeerForum userId={userId} userName={userName} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/smart-payments"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <SmartPaymentsPage />
-          </AppLayout>
-        }
-      />
-
-      {/* 会员相关页面 */}
-      <Route
-        path="/membership"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <MembershipPlans userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      <Route
-        path="/membership/checkout"
-        element={
-          <AppLayout
-            userId={userId}
-            userName={userName}
-            onLogout={handleLogout}
-          >
-            <MembershipCheckout userId={userId} />
-          </AppLayout>
-        }
-      />
-
-      {/* 默认重定向到 /app */}
       <Route path="*" element={<Navigate to="/app" replace />} />
     </Routes>
   );

@@ -1,19 +1,24 @@
-version: "3.9"
-
+# Passwords come from debtsetgo_full/.env (not committed; copy .env.example).
+# Compose reads that file automatically for the ${...} values below.
 services:
   mysql:
     image: mysql:8.0.43
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: debtsetgo
-      MYSQL_USER: debtuser
-      MYSQL_PASSWORD: debtpass
-   
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in debtsetgo_full/.env}
+      MYSQL_DATABASE: ${MYSQL_DB:-debtsetgo}
+      MYSQL_USER: ${MYSQL_USER:-debtuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in debtsetgo_full/.env}
+    # Only reachable from this machine (e.g. a local SQL client), not from the internet.
     ports:
-        - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - ./mysql_init.sql:/docker-entrypoint-initdb.d/mysql_init.sql
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     restart: unless-stopped
 
   server:
@@ -21,22 +26,24 @@ services:
     env_file:
       - ./server/.env          # secrets such as JWT_SECRET; values below override it
     environment:
-      MYSQL_HOST: mysql        # 服务名即可，Docker 内部网络访问
-      MYSQL_USER: debtuser
-      MYSQL_PASSWORD: debtpass
-      MYSQL_DB: debtsetgo
+      MYSQL_HOST: mysql        # service name on the Docker network
+      MYSQL_USER: ${MYSQL_USER:-debtuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in debtsetgo_full/.env}
+      MYSQL_DB: ${MYSQL_DB:-debtsetgo}
       PORT: 8080
+    # Browsers reach the API through nginx (web service); this is for local debugging only.
     ports:
-      - "8080:8080"            # 视情况保留，方便前端 / 测试直接访问
+      - "127.0.0.1:8080:8080"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     restart: unless-stopped
 
   web:
     build: ./web
-    # ⭐ 重点：把前端映射到 80 端口，这样可以直接用 http://EC2公网IP 访问
+    # nginx serves the built frontend on port 80 and proxies /api to the server
     ports:
-      - "80:5173"
+      - "80:80"
     depends_on:
       - server
     restart: unless-stopped

@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import Logo from './Logo';
+import DemoBadge from './DemoBadge';
 
 export default function Navbar({ userName, onLogout }) {
   const link = (to, label) => (
@@ -33,9 +34,15 @@ export default function Navbar({ userName, onLogout }) {
                 : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
-            AI Tools
+            <span className="inline-flex items-center gap-1.5">
+              AI Tools <DemoBadge variant="work" size="sm" compact />
+            </span>
           </NavLink>
-          {link('/membership','Membership')}
+          {link('/membership', (
+            <span className="inline-flex items-center gap-1.5">
+              Membership <DemoBadge variant="frontend" size="sm" compact />
+            </span>
+          ))}
           {link('/profile','Profile')}
           <button 
             onClick={onLogout} 

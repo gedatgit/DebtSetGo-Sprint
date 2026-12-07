@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { login } from "../api";
+import { login, saveSession } from "../api";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "./Logo";
 import { ArrowLeft } from "lucide-react";
@@ -26,18 +26,13 @@ const handleLogin = async (e) => {
     try {
       const res = await login({ email: emailOrPhone, password });
 
-      if (res.userId) {
-        setUserId(res.userId);
-        localStorage.setItem("userId", res.userId);
-
-        if (res.fullName) {
-          setUserName(res.fullName);
-          localStorage.setItem("userName", res.fullName);
-        }
-
+      if (res.token && res.userId) {
+        saveSession(res);
+        setUserId(String(res.userId));
+        if (res.fullName) setUserName(res.fullName);
         navigate("/app");
       } else {
-        setError("Incorrect email/phone or password. Please try again.");
+        setError(res.error || "Incorrect email/phone or password. Please try again.");
       }
     } catch (err) {
       console.error(err);

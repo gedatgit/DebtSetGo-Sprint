@@ -1,5 +1,7 @@
 import express from "express";
 import { db } from "../db.js";
+import { asyncHandler } from "../lib/errors.js";
+import { number } from "../lib/validate.js";
 
 const router = express.Router();
 
@@ -31,24 +33,17 @@ function simulateScenario({ initial, monthly, years, annualRate }) {
 // POST /api/whatif/compare
 // body: { userId, initialAmount, monthlyContribution, years, savingsRate?, investRate? }
 // savingsRate / investRate 为小数（0.02 表示 2%），可选
-router.post("/compare", async (req, res) => {
-  try {
-    const {
-      userId,
-      initialAmount,
-      monthlyContribution,
-      years,
-      savingsRate,
-      investRate,
-    } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({ error: "userId is required" });
-    }
-
-    const init = Number(initialAmount) || 0;
-    const monthly = Number(monthlyContribution) || 0;
-    const yrs = Number(years) || 3;
+// (user comes from the login token, not the body)
+router.post(
+  "/compare",
+  asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const init = number(req.body.initialAmount, "initialAmount", { min: 0, max: 1e9, required: false }) ?? 0;
+    const monthly = number(req.body.monthlyContribution, "monthlyContribution", { min: 0, max: 1e7, required: false }) ?? 0;
+    // Capped so the month-by-month loop stays cheap
+    const yrs = number(req.body.years, "years", { min: 1, max: 60, integer: true, required: false }) ?? 3;
+    const savingsRate = number(req.body.savingsRate, "savingsRate", { min: 0, max: 1, required: false }) ?? undefined;
+    const investRate = number(req.body.investRate, "investRate", { min: 0, max: 1, required: false }) ?? undefined;
 
     // 存钱利率：如果前端没传或 NaN，则用默认 2%
     const saveRate =
@@ -123,10 +118,7 @@ router.post("/compare", async (req, res) => {
       investingMax: investingMaxScenario,
       note: "This is a simplified comparison for educational purposes only, not real financial advice.",
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to run what-if comparison" });
-  }
-});
+  })
+);
 
 export default router;

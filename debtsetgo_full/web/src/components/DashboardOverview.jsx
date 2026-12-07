@@ -1,48 +1,52 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { getTransactions, getMembershipStatus } from "../api";
 import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Crown, Sparkles, Calculator, TrendingUp, Brain } from "lucide-react";
+import QuickAdd from "./QuickAdd";
+import DemoBadge from "./DemoBadge";
+import { loadIncome, incomeForMonth, monthKey, INCOME_UPDATED } from "../income";
+
+const COLORS = ['#8b5cf6', '#ef4444', '#3b82f6', '#64748b', '#f97316', '#10b981'];
+const CHART_MONTHS = 6;
 
 export default function DashboardOverview({ userId, userName }) {
   const navigate = useNavigate();
   const [budgetId, setBudgetId] = useState(null);
   const [transactions, setTransactions] = useState([]);
-  const [monthlyIncome, setMonthlyIncome] = useState(0);
-  const [chartData, setChartData] = useState([]);
-  const [categoryData, setCategoryData] = useState([]);
+  // Income changes over time: [{ month: "YYYY-MM", amount }], oldest first
+  const [incomeHistory, setIncomeHistory] = useState([]);
+  const [monthlyIncome, setMonthlyIncome] = useState(null);
   const [isMember, setIsMember] = useState(false);
 
-  const COLORS = ['#8b5cf6', '#ef4444', '#3b82f6', '#64748b', '#f97316', '#10b981'];
+  const loadTransactions = async (bid) => {
+    try {
+      setTransactions(await getTransactions(bid));
+    } catch (error) {
+      console.error("Failed to load transactions:", error);
+    }
+  };
+
+  const applyIncome = (data) => {
+    setIncomeHistory(data.history);
+    setMonthlyIncome(data.current);
+  };
 
   useEffect(() => {
-    // Get budgetId from localStorage
+    if (!userId) return;
+
     const storedBudgetId = localStorage.getItem(`budgetId_${userId}`);
-    if (storedBudgetId) {
-      setBudgetId(storedBudgetId);
-      loadTransactions(storedBudgetId);
-    }
-    
-    // Get income from localStorage (set by Goals page)
-    const storedIncome = localStorage.getItem(`monthlyIncome_${userId}`);
-    if (storedIncome) {
-      setMonthlyIncome(Number(storedIncome));
-    }
-    
-    // Check membership status
-    const checkMembership = async () => {
-      try {
-        const status = await getMembershipStatus(userId);
-        setIsMember(status.isMember || false);
-      } catch (error) {
-        console.error("Failed to check membership:", error);
-      }
-    };
-    if (userId) {
-      checkMembership();
-    }
-    
-    // Listen for custom events when transactions are added
+    if (storedBudgetId) setBudgetId(storedBudgetId);
+
+    loadIncome(userId)
+      .then(applyIncome)
+      .catch((error) => console.error("Failed to load income:", error));
+
+    getMembershipStatus(userId)
+      .then((status) => setIsMember(status.isMember || false))
+      .catch((error) => console.error("Failed to check membership:", error));
+
+    // Transactions added on this page (QuickAdd) or the Transactions page
     const handleBudgetUpdate = () => {
       const currentBudgetId = localStorage.getItem(`budgetId_${userId}`);
       if (currentBudgetId) {
@@ -50,102 +54,62 @@ export default function DashboardOverview({ userId, userName }) {
         loadTransactions(currentBudgetId);
       }
     };
-    
-    // Listen for income updates
-    const handleIncomeUpdate = () => {
-      const currentIncome = localStorage.getItem(`monthlyIncome_${userId}`);
-      if (currentIncome) {
-        setMonthlyIncome(Number(currentIncome));
-      }
+    // Income saved on this page (QuickAdd) or the Goals page
+    const handleIncomeUpdate = (e) => {
+      if (e.detail) applyIncome(e.detail);
     };
-    
+
     window.addEventListener('budgetUpdated', handleBudgetUpdate);
-    window.addEventListener('incomeUpdated', handleIncomeUpdate);
-    
+    window.addEventListener(INCOME_UPDATED, handleIncomeUpdate);
     return () => {
       window.removeEventListener('budgetUpdated', handleBudgetUpdate);
-      window.removeEventListener('incomeUpdated', handleIncomeUpdate);
+      window.removeEventListener(INCOME_UPDATED, handleIncomeUpdate);
     };
   }, [userId]);
 
-  const loadTransactions = async (bid) => {
-    try {
-      const data = await getTransactions(bid);
-      setTransactions(data);
-      
-      // Get current income
-      const currentIncome = Number(localStorage.getItem(`monthlyIncome_${userId}`) || 0);
-      
-      // Calculate monthly total
-      const currentMonth = new Date().getMonth();
-      const currentYear = new Date().getFullYear();
-      const monthTransactions = data.filter(t => {
-        const txnDate = new Date(t.txn_date);
-        return txnDate.getMonth() === currentMonth && txnDate.getFullYear() === currentYear;
-      });
-      
-      const total = monthTransactions.reduce((sum, t) => sum + Number(t.amount), 0);
-
-      // Prepare chart data (last 6 months) - only if we have transactions
-      if (data.length > 0) {
-        const months = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
-        const chartDataArray = months.map((month, idx) => {
-          const monthIdx = (currentMonth - (5 - idx) + 12) % 12;
-          const monthYear = monthIdx > currentMonth ? currentYear - 1 : currentYear;
-          const monthTxns = data.filter(t => {
-            const txnDate = new Date(t.txn_date);
-            return txnDate.getMonth() === monthIdx && txnDate.getFullYear() === monthYear;
-          });
-          const expenses = monthTxns.reduce((sum, t) => sum + Number(t.amount), 0);
-          return {
-            month,
-            Income: currentIncome || 0,
-            Expenses: expenses || 0,
-            Savings: (currentIncome || 0) - expenses || 0
-          };
-        });
-        setChartData(chartDataArray);
-      } else {
-        setChartData([]);
-      }
-
-      // Prepare category data - only if we have transactions
-      if (monthTransactions.length > 0) {
-        const categoryMap = {};
-        monthTransactions.forEach(t => {
-          const cat = t.category || 'Miscellaneous';
-          categoryMap[cat] = (categoryMap[cat] || 0) + Number(t.amount);
-        });
-        
-        const categoryArray = Object.entries(categoryMap).map(([name, value]) => ({
-          name,
-          value: Number(value.toFixed(2))
-        }));
-        setCategoryData(categoryArray);
-      } else {
-        setCategoryData([]);
-      }
-    } catch (error) {
-      console.error("Failed to load transactions:", error);
-    }
-  };
-
-  // Watch for new transactions and reload when budgetId changes
+  // Load, then refresh periodically to catch new transactions
   useEffect(() => {
-    if (budgetId) {
-      loadTransactions(budgetId);
-    }
-  }, [budgetId, monthlyIncome]);
-
-  // Also reload periodically to catch new transactions
-  useEffect(() => {
-    if (budgetId) {
-      const interval = setInterval(() => {
-        loadTransactions(budgetId);
-      }, 3000);
-      return () => clearInterval(interval);
-    }
+    if (!budgetId) return;
+    loadTransactions(budgetId);
+    const interval = setInterval(() => loadTransactions(budgetId), 3000);
+    return () => clearInterval(interval);
   }, [budgetId]);
+
+  // Last 6 months, oldest first. Each month uses the income that was in effect
+  // then, so a later change never rewrites earlier months.
+  const chartData = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: CHART_MONTHS }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1 - i), 1);
+      const key = monthKey(d);
+      const expenses = transactions
+        .filter((t) => monthKey(new Date(t.txn_date)) === key)
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+      const income = incomeForMonth(incomeHistory, key);
+      return {
+        month: d.toLocaleString('default', { month: 'short' }),
+        Income: income,
+        Expenses: Number(expenses.toFixed(2)),
+        // No savings figure for months before any income was set
+        Savings: income === null ? null : Number((income - expenses).toFixed(2)),
+      };
+    });
+  }, [transactions, incomeHistory]);
+
+  const hasChartData = transactions.length > 0 || incomeHistory.length > 0;
+
+  // Spending by category, current month only
+  const categoryData = useMemo(() => {
+    const thisMonth = monthKey(new Date());
+    const totals = {};
+    transactions
+      .filter((t) => monthKey(new Date(t.txn_date)) === thisMonth)
+      .forEach((t) => {
+        const cat = t.category || 'Miscellaneous';
+        totals[cat] = (totals[cat] || 0) + Number(t.amount);
+      });
+    return Object.entries(totals).map(([name, value]) => ({ name, value: Number(value.toFixed(2)) }));
+  }, [transactions]);
 
   return (
     <div className="space-y-6">
@@ -164,6 +128,7 @@ export default function DashboardOverview({ userId, userName }) {
               <span>Join Membership</span>
             </button>
           )}
+          {!isMember && <DemoBadge variant="frontend" size="sm" compact />}
         </div>
         <p className="text-slate-600 hidden md:block">
           {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
@@ -173,12 +138,15 @@ export default function DashboardOverview({ userId, userName }) {
         Here's your financial overview for {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
       </p>
 
+      {/* Quick add: expense + monthly income without leaving the dashboard */}
+      <QuickAdd userId={userId} monthlyIncome={monthlyIncome} />
+
       {/* Charts - Only Expense Graphs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Income vs Expenses Trend */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
           <h3 className="text-lg font-semibold text-slate-900 mb-4">Income vs Expenses Trend</h3>
-          {chartData.length > 0 && transactions.length > 0 ? (
+          {hasChartData ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
@@ -254,7 +222,8 @@ export default function DashboardOverview({ userId, userName }) {
       {/* AI Tools Section */}
       <div className="mt-8">
         <div className="flex items-center gap-4 mb-4">
-          <h2 className="text-2xl font-bold text-slate-900">AI Tools</h2>
+          <h2 className="text-2xl font-bold text-slate-900 whitespace-nowrap">AI Tools</h2>
+          <DemoBadge variant="work" />
           <button
             onClick={() => navigate('/ai-tools')}
             className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
@@ -285,7 +254,9 @@ export default function DashboardOverview({ userId, userName }) {
                 <div className={`w-10 h-10 ${colorClasses[tool.color]} rounded-lg flex items-center justify-center mb-3`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="font-semibold text-slate-900">{tool.title}</h3>
+                <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                  {tool.title} <DemoBadge variant="work" size="sm" compact />
+                </h3>
               </div>
             );
           })}

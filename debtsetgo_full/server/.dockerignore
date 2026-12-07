@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.git/
+.gitignore
+# Secrets are passed in at runtime by docker-compose (env_file), never baked into the image
+.env
+.env.*
+.DS_Store
+test/

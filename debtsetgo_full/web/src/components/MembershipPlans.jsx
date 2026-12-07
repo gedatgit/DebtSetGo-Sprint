@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMembershipStatus } from "../api";
 import { Check, Crown, Sparkles } from "lucide-react";
+import { DemoNotice } from "./DemoBadge";
 
 const PLANS = [
   { 
@@ -115,6 +116,11 @@ export default function MembershipPlans({ userId }) {
         <p className="text-lg text-slate-600 max-w-2xl mx-auto">
           Unlock premium features like advanced analytics, priority support, AI-powered insights, and more.
         </p>
+        <div className="max-w-2xl mx-auto text-left">
+          <DemoNotice variant="frontend">
+            Membership is a demo: no real payments are processed and no premium features are unlocked yet.
+          </DemoNotice>
+        </div>
       </div>
 
       {/* Current Membership Banner */}

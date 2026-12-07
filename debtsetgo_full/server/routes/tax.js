@@ -1,5 +1,7 @@
 import express from "express";
 import { db } from "../db.js";
+import { asyncHandler, HttpError } from "../lib/errors.js";
+import { number, oneOf } from "../lib/validate.js";
 
 const router = express.Router();
 
@@ -22,13 +24,14 @@ function getStateRate(stateName) {
 // POST /api/tax/estimate
 // body: { userId, annualIncome?, filingStatus, withheld }
 // 返回：{ state, annualIncome, stateTax, refund, effectiveRate }
-router.post("/estimate", async (req, res) => {
-  try {
-    const { userId, annualIncome, filingStatus, withheld } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({ error: "userId is required" });
-    }
+// (user comes from the login token, not the body)
+router.post(
+  "/estimate",
+  asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const annualIncome = number(req.body.annualIncome, "annualIncome", { min: 0, max: 1e9, required: false });
+    const withheld = number(req.body.withheld, "withheld", { min: 0, max: 1e9, required: false });
+    const filingStatus = oneOf(req.body.filingStatus, "filingStatus", ["Single", "Married", "HeadOfHousehold"]);
 
     // 1️⃣ 从 profiles / users 里拿州信息 & 默认收入
     const [rows] = await db.execute(
@@ -42,9 +45,7 @@ router.post("/estimate", async (req, res) => {
       [userId]
     );
 
-    if (!rows.length) {
-      return res.status(404).json({ error: "User not found" });
-    }
+    if (!rows.length) throw new HttpError(404, "User not found");
 
     const profile = rows[0];
 
@@ -75,10 +76,7 @@ router.post("/estimate", async (req, res) => {
       refund: Number(refund.toFixed(2)),        // 正数 = 预计退税；负数 = 预计补税
       effectiveRate: Number((effectiveRate * 100).toFixed(2)) // %
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to estimate state tax" });
-  }
-});
+  })
+);
 
 export default router;

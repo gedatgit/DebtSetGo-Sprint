@@ -1,66 +1,49 @@
 import express from "express";
 import { db } from "../db.js";
+import { asyncHandler, HttpError } from "../lib/errors.js";
+import { assertSelf } from "../middleware/auth.js";
+import { oneOf, requiredString } from "../lib/validate.js";
 
 const router = express.Router();
 
-/**
- * 获取当前用户会员状态
- * GET /api/membership/status/:userId
- */
-router.get("/status/:userId", async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const [rows] = await db.execute(
-      "SELECT is_member, membership_plan FROM users WHERE user_id = ?",
-      [userId]
-    );
-    if (!rows.length) {
-      return res.status(404).json({ error: "User not found" });
-    }
+const PLANS = ["1_month", "3_months", "1_year", "lifetime"];
+
+// GET /api/membership/status/:userId
+router.get(
+  "/status/:userId",
+  asyncHandler(async (req, res) => {
+    assertSelf(req, req.params.userId);
+    const [rows] = await db.execute("SELECT is_member, membership_plan FROM users WHERE user_id = ?", [
+      req.userId,
+    ]);
+    if (!rows.length) throw new HttpError(404, "User not found");
     res.json({
       isMember: rows[0].is_member == 1,
       membershipPlan: rows[0].membership_plan || null,
     });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to get membership status" });
-  }
-});
+  })
+);
 
 /**
- * 购买会员
  * POST /api/membership/purchase
- * body: { userId, plan, cardNumber, cvv, name, address }
- * 这里只做非空检查，任何内容都视为成功购买
+ * body: { plan, cardNumber, cvv, name, address }
+ * Demo only: payment fields are checked for presence, never stored or charged.
  */
-router.post("/purchase", async (req, res) => {
-  try {
-    const { userId, plan, cardNumber, cvv, name, address } = req.body;
-
-    if (!userId) return res.status(400).json({ error: "userId is required" });
-    if (!plan) return res.status(400).json({ error: "plan is required" });
-
-    if (!cardNumber || !cvv || !name || !address) {
-      return res
-        .status(400)
-        .json({ error: "All payment fields must be filled." });
+router.post(
+  "/purchase",
+  asyncHandler(async (req, res) => {
+    const plan = oneOf(req.body.plan, "plan", PLANS, { required: true });
+    for (const field of ["cardNumber", "cvv", "name", "address"]) {
+      requiredString(String(req.body[field] ?? ""), field);
     }
 
-    // 这里只是展示，不做真实支付验证，直接写入会员状态
-    await db.execute(
-      "UPDATE users SET is_member = 1, membership_plan = ? WHERE user_id = ?",
-      [plan, userId]
-    );
-
-    res.json({
-      success: true,
-      message: "Membership activated successfully.",
+    await db.execute("UPDATE users SET is_member = 1, membership_plan = ? WHERE user_id = ?", [
       plan,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to process membership purchase" });
-  }
-});
+      req.userId,
+    ]);
+
+    res.json({ success: true, message: "Membership activated successfully.", plan });
+  })
+);
 
 export default router;

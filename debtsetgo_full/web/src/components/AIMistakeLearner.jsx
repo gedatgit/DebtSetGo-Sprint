@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DemoNotice } from "./DemoBadge";
 
 const QUESTIONS = [
   // —— 题目部分和之前一样，不需要改动 —— 
@@ -559,6 +560,7 @@ export default function AIMistakeLearner() {
   return (
     <div>
       <h2>AI Mistake-Learner</h2>
+      <DemoNotice variant="work">A fixed quiz that runs in your browser; nothing is saved. AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Answer a questionnaire about your money habits. We&apos;ll highlight repeated patterns and suggest how to avoid the same mistakes.
       </p>

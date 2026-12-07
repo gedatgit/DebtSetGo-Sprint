@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
+    "test": "node --test",
     "dbtest": "node dbtest.js"
   },
   "dependencies": {
@@ -14,5 +15,8 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.10.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

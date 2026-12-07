@@ -24,8 +24,9 @@ desktop.ini
 
 # Local-only docs (sprint reports, working notes)
 *.pdf
-ISSUES.md
 TODO.md
+issue-fixes/
+ai-tools-plan/
 
 # Editor / tool local settings
 .vscode/*

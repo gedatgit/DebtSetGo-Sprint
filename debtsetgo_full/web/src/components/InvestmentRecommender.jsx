@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { recommendInvestments } from "../api";
+import { DemoNotice } from "./DemoBadge";
 
 export default function InvestmentRecommender({ userId }) {
   const [monthlyAmount, setMonthlyAmount] = useState("");
@@ -46,6 +47,7 @@ export default function InvestmentRecommender({ userId }) {
   return (
     <div>
       <h2>Investment Recommender</h2>
+      <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Suggests safe, student-friendly investment options based on your budget and risk profile.
       </p>

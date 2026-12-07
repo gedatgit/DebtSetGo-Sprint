@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { purchaseMembership } from "../api";
 import { CreditCard, Lock, CheckCircle } from "lucide-react";
+import DemoBadge, { DemoNotice } from "./DemoBadge";
 
 const PLAN_NAMES = {
   "1_month": "Monthly Plan",
@@ -120,9 +121,12 @@ const [success, setSuccess] = useState(false);
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-12 h-12 text-green-600" />
             </div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Payment Successful!</h2>
-            <p className="text-lg text-slate-600 mb-6">
-              Your {PLAN_NAMES[planFromState]} membership has been activated successfully.
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">Demo Membership Activated</h2>
+            <p className="text-lg text-slate-600 mb-2">
+              Your {PLAN_NAMES[planFromState]} membership has been activated.
+            </p>
+            <p className="mb-6">
+              <DemoBadge variant="frontend" /> <span className="text-sm text-slate-600">No payment was made.</span>
             </p>
             <p className="text-sm text-slate-500">
               Redirecting to dashboard...
@@ -137,7 +141,9 @@ const [success, setSuccess] = useState(false);
       {/* Header */}
     <div>
         <h1 className="text-3xl font-bold text-slate-900 mb-2">Complete Your Purchase</h1>
-        <p className="text-slate-600">Secure payment • Your information is encrypted</p>
+        <DemoNotice variant="frontend">
+          Demo checkout: no payment is processed. Do not enter real card details; any test values work.
+        </DemoNotice>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

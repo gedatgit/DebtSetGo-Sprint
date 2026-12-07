@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createGoal, getGoal } from "../api";
+import { loadIncome, saveIncome, INCOME_UPDATED } from "../income";
 
 export default function GoalsPage({ userId }) {
   const [goals, setGoals] = useState([]);
@@ -10,16 +11,35 @@ export default function GoalsPage({ userId }) {
     targetDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0]
   });
   const [monthlyIncome, setMonthlyIncome] = useState("");
+  // Income currently in effect (from the server's income history)
+  const [currentIncome, setCurrentIncome] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSetIncome = () => {
-    if (!monthlyIncome || monthlyIncome <= 0) {
+  useEffect(() => {
+    if (!userId) return;
+    loadIncome(userId)
+      .then((data) => setCurrentIncome(data.current))
+      .catch((error) => console.error("Failed to load income:", error));
+    const onIncome = (e) => e.detail && setCurrentIncome(e.detail.current);
+    window.addEventListener(INCOME_UPDATED, onIncome);
+    return () => window.removeEventListener(INCOME_UPDATED, onIncome);
+  }, [userId]);
+
+  const handleSetIncome = async () => {
+    const value = Number(monthlyIncome);
+    if (monthlyIncome === "" || !(value >= 0)) {
       alert("Please enter a valid monthly income");
       return;
     }
-    localStorage.setItem(`monthlyIncome_${userId}`, monthlyIncome);
-    window.dispatchEvent(new Event('incomeUpdated'));
-    alert("Monthly income updated!");
+    try {
+      // Applies from this month on; earlier months keep their income
+      await saveIncome(value);
+      setMonthlyIncome("");
+      alert("Monthly income updated from this month on. Earlier months are unchanged.");
+    } catch (error) {
+      console.error("Failed to save income:", error);
+      alert(error.response?.data?.error || "Failed to save income. Please try again.");
+    }
   };
 
   const handleCreateGoal = async (e) => {
@@ -59,7 +79,6 @@ export default function GoalsPage({ userId }) {
     return (goal.completion * 100).toFixed(0);
   };
 
-  const storedIncome = localStorage.getItem(`monthlyIncome_${userId}`);
 
   return (
     <div className="space-y-6">
@@ -80,7 +99,7 @@ export default function GoalsPage({ userId }) {
               type="number"
               value={monthlyIncome}
               onChange={(e) => setMonthlyIncome(e.target.value)}
-              placeholder={storedIncome ? `Current: $${storedIncome}` : "Enter your monthly income"}
+              placeholder={currentIncome !== null ? `Current: $${currentIncome}` : "Enter your monthly income"}
               className="w-full px-4 py-2 border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
             />
           </div>
@@ -90,11 +109,11 @@ export default function GoalsPage({ userId }) {
           >
             Set Income
           </button>
-          {storedIncome && (
+          {currentIncome !== null && (
             <div className="mt-4 p-4 bg-green-50 border-2 border-green-200 rounded-xl">
               <p className="text-base font-medium text-green-700 flex items-center gap-2">
                 <span className="text-xl">✓</span>
-                <span>Income set to ${parseFloat(storedIncome).toLocaleString()}/month</span>
+                <span>Income set to ${Number(currentIncome).toLocaleString()}/month</span>
               </p>
             </div>
           )}

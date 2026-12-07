@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { estimateStateTax } from "../api";
+import { DemoNotice } from "./DemoBadge";
 
 export default function TaxAdvisor({ userId }) {
   const [annualIncome, setAnnualIncome] = useState("");
@@ -38,6 +39,7 @@ export default function TaxAdvisor({ userId }) {
   return (
     <div>
       <h2>State-Wise Tax Advisor</h2>
+      <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Estimate your state tax and potential refund based on your income and location.
       </p>
