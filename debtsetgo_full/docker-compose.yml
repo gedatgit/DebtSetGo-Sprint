@@ -18,6 +18,8 @@ services:
 
   server:
     build: ./server
+    env_file:
+      - ./server/.env          # secrets such as JWT_SECRET; values below override it
     environment:
       MYSQL_HOST: mysql        # 服务名即可，Docker 内部网络访问
       MYSQL_USER: debtuser

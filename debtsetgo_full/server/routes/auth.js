@@ -4,7 +4,15 @@ import jwt from "jsonwebtoken";
 import { db } from "../db.js";
 
 const router = express.Router();
-const JWT_SECRET = "your_jwt_secret"; // TODO: move to .env
+// Read at request time: ES module imports are evaluated before index.js
+// calls dotenv.config(), so a top-level read could see undefined.
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET is not set (see server/.env.example)");
+  }
+  return secret;
+}
 
 // 注册：保存加密后的密码
 router.post("/register", async (req, res) => {
@@ -84,7 +92,7 @@ router.post("/login", async (req, res) => {
     // 4️⃣ 生成 token（你现在前端其实没用到，但保留）
     const token = jwt.sign(
       { userId: user.user_id },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 
