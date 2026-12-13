@@ -62,6 +62,45 @@ router.post(
   })
 );
 
+/** "YYYY-MM" → months since year 0 (0-based), or a 400. */
+function monthIndex(value, field) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(value ?? ""));
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) throw new HttpError(400, `${field} must be YYYY-MM`);
+  return Number(m[1]) * 12 + Number(m[2]) - 1;
+}
+
+const MAX_MONTHS = 24;
+
+/**
+ * GET /api/budget/transactions?from=YYYY-MM&to=YYYY-MM
+ * All of the logged-in user's transactions in those months (by budget month),
+ * newest first. Default: the last 6 months including this one. Pages use this
+ * instead of a budget id saved in the browser, so they work on any device.
+ * -> [{ txn_id, category, amount, txn_date, month: "YYYY-MM" }]
+ */
+router.get(
+  "/transactions",
+  asyncHandler(async (req, res) => {
+    const now = new Date();
+    const thisMonth = now.getFullYear() * 12 + now.getMonth();
+    const to = req.query.to ? monthIndex(req.query.to, "to") : thisMonth;
+    const from = req.query.from ? monthIndex(req.query.from, "from") : to - 5;
+    if (from > to) throw new HttpError(400, "from must not be after to");
+    if (to - from + 1 > MAX_MONTHS) throw new HttpError(400, `At most ${MAX_MONTHS} months at a time`);
+
+    const [rows] = await db.execute(
+      `SELECT t.txn_id, t.category, t.amount, t.txn_date,
+              CONCAT(b.year, '-', LPAD(b.month, 2, '0')) AS month
+       FROM transactions t
+       JOIN budgets b ON b.budget_id = t.budget_id
+       WHERE b.user_id = ? AND b.year * 12 + b.month - 1 BETWEEN ? AND ?
+       ORDER BY t.txn_date DESC, t.txn_id DESC`,
+      [req.userId, from, to]
+    );
+    res.json(rows.map((r) => ({ ...r, amount: Number(r.amount) })));
+  })
+);
+
 // GET /api/budget/:budgetId/suggestions
 router.get(
   "/:budgetId/suggestions",

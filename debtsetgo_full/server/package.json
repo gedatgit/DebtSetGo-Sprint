@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test",
-    "dbtest": "node dbtest.js"
+    "dbtest": "node dbtest.js",
+    "ai:try": "node scripts/ai-try.js",
+    "ai:show-input": "node scripts/ai-show-input.js",
+    "seed:demo": "node scripts/seed-demo.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -14,7 +17,8 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.10.0"
+    "mysql2": "^3.10.0",
+    "openai": "^6.49.0"
   },
   "engines": {
     "node": ">=20"

@@ -11,15 +11,31 @@ const router = express.Router();
  */
 
 // 生成建议 & 提醒
-function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
+// Also used by the AI Credit Coach (routes/ai.js) as its fallback and baseline tips.
+export function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
   const tips = [];
   const reminders = [];
+  // One tip per problem that hurts credit the most (late payments, maxed-out cards).
+  // The Credit Coach marks these as critical: the user can still ask for other
+  // options, but is reminded that they matter.
+  const critical = [];
+  const must = (...texts) => {
+    tips.push(...texts);
+    critical.push(...texts);
+  };
 
-  // 所有人通用的基础建议
-  tips.push(
-    "Always pay at least the minimum payment before the due date.",
-    "Try to pay your full statement balance whenever possible."
-  );
+  // Card basics, only where they fit the answers (no card-payment tips for someone
+  // without a card, no "pay at least the minimum" for someone who always pays on time).
+  if (hasCard && paysOnTime === "always") {
+    tips.push(
+      "You pay on time, which is the most important habit for your credit. Autopay for at least the minimum keeps it that way."
+    );
+  } else if (hasCard) {
+    tips.push("Always pay at least the minimum payment before the due date.");
+  }
+  if (hasCard && utilization !== "low") {
+    tips.push("Try to pay your full statement balance whenever possible.");
+  }
 
   // 没有信用卡 -> 重点是如何安全建立信用
   if (!hasCard) {
@@ -36,8 +52,8 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
 
   // 有卡但偶尔/经常迟还
   if (hasCard && paysOnTime === "sometimes") {
-    tips.push(
-      "Sometimes you miss or delay payments. Late payments can seriously hurt your credit score.",
+    tips.push("Sometimes you miss or delay payments. Late payments can seriously hurt your credit score.");
+    must(
       "Set up automatic payments for at least the minimum amount to avoid late fees."
     );
     reminders.push({
@@ -48,8 +64,8 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
   }
 
   if (hasCard && paysOnTime === "rarely") {
-    tips.push(
-      "You often pay late. This is one of the biggest negative factors for your credit score.",
+    tips.push("You often pay late. This is one of the biggest negative factors for your credit score.");
+    must(
       "Focus on paying on time for the next 6 months. Even small, consistent on-time payments help a lot."
     );
     reminders.push({
@@ -61,10 +77,8 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
 
   // 利用率（用额度的多少）
   if (utilization === "high") {
-    tips.push(
-      "Your credit utilization seems high. Aim to use less than 30% of your total limit.",
-      "If possible, make extra payments before the statement date to temporarily lower utilization."
-    );
+    must("Your credit utilization seems high. Aim to use less than 30% of your total limit.");
+    tips.push("If possible, make extra payments before the statement date to temporarily lower utilization.");
     reminders.push({
       type: "mid-cycle",
       text: "Set a mid-cycle reminder to make an extra payment if your balance is high.",
@@ -77,6 +91,10 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
   } else if (utilization === "low") {
     tips.push(
       "Your utilization is low. This is great for your credit score — keep balances small and manageable."
+    );
+  } else if (hasCard && utilization === "unknown") {
+    tips.push(
+      "Not sure how much of your limit you use? Divide your card balance by your credit limit: under 30% is good."
     );
   }
 
@@ -92,7 +110,7 @@ function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) {
     );
   }
 
-  return { tips, reminders };
+  return { tips, reminders, critical };
 }
 
 // POST /api/credit/coach

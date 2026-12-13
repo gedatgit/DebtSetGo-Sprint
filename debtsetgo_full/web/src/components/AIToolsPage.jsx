@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { Sparkles, Calculator, TrendingUp, BookOpen, MessageCircle, Brain } from "lucide-react";
-import DemoBadge, { DemoNotice } from "./DemoBadge";
+import DemoBadge from "./DemoBadge";
 
 // Tools that are still rule-based / not real AI yet get a DEMO badge.
-const DEMO_TOOLS = new Set(['credit-coach', 'tax-advisor', 'investments', 'what-if', 'ai-mistakes']);
+const DEMO_TOOLS = new Set(['tax-advisor', 'investments', 'what-if', 'ai-mistakes']);
 
 export default function AIToolsPage() {
   const navigate = useNavigate();
@@ -16,6 +16,14 @@ export default function AIToolsPage() {
       icon: Sparkles,
       color: 'blue',
       route: '/credit-coach'
+    },
+    {
+      id: 'what-if',
+      title: 'What-If Simulator',
+      description: 'Compare scenarios like saving vs. investing and see long-term impact.',
+      icon: Brain,
+      color: 'orange',
+      route: '/what-if'
     },
     {
       id: 'tax-advisor',
@@ -33,14 +41,7 @@ export default function AIToolsPage() {
       color: 'green',
       route: '/investments'
     },
-    {
-      id: 'what-if',
-      title: 'What-If Simulator',
-      description: 'Compare scenarios like saving vs. investing and see long-term impact.',
-      icon: Brain,
-      color: 'orange',
-      route: '/what-if'
-    },
+
     {
       id: 'ai-mistakes',
       title: 'AI Mistake-Learner',
@@ -82,9 +83,9 @@ export default function AIToolsPage() {
       <div>
         <h1 className="text-3xl font-bold text-slate-900">AI Tools</h1>
         <p className="text-slate-600 mt-1">Access powerful AI-powered financial tools and insights</p>
-        <DemoNotice variant="work">
-          The AI tools are rule-based for now; the AI versions are being built. Educational only, not financial advice.
-        </DemoNotice>
+        <p className="mt-2 mb-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900" role="note">
+          The AI Credit Coach uses AI; tools marked Demo are rule-based for now. Educational only, not financial advice.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

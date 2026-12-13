@@ -24,8 +24,9 @@ export default function Navbar({ userName, onLogout }) {
         </Link>
         <div className="flex items-center gap-1">
           {link('/app','Dashboard')}
-          {link('/goals','Goals')}
+          {link('/budget','Budget')}
           {link('/transactions','Transactions')}
+          {link('/goals','Goals')}
           <NavLink 
             to="/ai-tools" 
             className={({isActive})=>`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
@@ -35,7 +36,7 @@ export default function Navbar({ userName, onLogout }) {
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              AI Tools <DemoBadge variant="work" size="sm" compact />
+              AI Tools
             </span>
           </NavLink>
           {link('/membership', (

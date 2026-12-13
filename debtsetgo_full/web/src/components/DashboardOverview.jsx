@@ -1,27 +1,44 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { getTransactions, getMembershipStatus } from "../api";
-import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { getMyTransactions, getMembershipStatus } from "../api";
+import { LineChart, Line, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { MONTH_AXIS_ID, monthBandAxes, withBandX, labelAt } from "./monthAxes";
 import { Crown, Sparkles, Calculator, TrendingUp, Brain } from "lucide-react";
 import QuickAdd from "./QuickAdd";
 import DemoBadge from "./DemoBadge";
 import { loadIncome, incomeForMonth, monthKey, INCOME_UPDATED } from "../income";
+import { loadBudgets, BUDGETS_UPDATED } from "../budget";
+import BudgetUsagePie, { SpendingPie } from "./BudgetUsagePie";
+import BudgetDetailChart from "./BudgetDetailChart";
 
-const COLORS = ['#8b5cf6', '#ef4444', '#3b82f6', '#64748b', '#f97316', '#10b981'];
 const CHART_MONTHS = 6;
+const RECENT_COUNT = 5;
 
 export default function DashboardOverview({ userId, userName }) {
   const navigate = useNavigate();
-  const [budgetId, setBudgetId] = useState(null);
+  // The last CHART_MONTHS months of transactions, newest first, each with `month` ("YYYY-MM")
   const [transactions, setTransactions] = useState([]);
   // Income changes over time: [{ month: "YYYY-MM", amount }], oldest first
   const [incomeHistory, setIncomeHistory] = useState([]);
   const [monthlyIncome, setMonthlyIncome] = useState(null);
   const [isMember, setIsMember] = useState(false);
+  // Category budget changes, oldest first (Budget page)
+  const [budgetHistory, setBudgetHistory] = useState([]);
+  const [showDetail, setShowDetail] = useState(false);
+  // Category picked in the budget pie or the detailed chart (null = all)
+  const [focus, setFocus] = useState(null);
+  // Back from the detailed view: the trend chart and spending pie come back as they were
+  const closeDetail = () => {
+    setShowDetail(false);
+    setFocus(null);
+  };
 
-  const loadTransactions = async (bid) => {
+  // Straight from the server, so it works on any browser (not only where expenses were added).
+  const loadTransactions = async () => {
+    const now = new Date();
+    const from = monthKey(new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1), 1));
     try {
-      setTransactions(await getTransactions(bid));
+      setTransactions(await getMyTransactions({ from, to: monthKey(now) }));
     } catch (error) {
       console.error("Failed to load transactions:", error);
     }
@@ -35,8 +52,11 @@ export default function DashboardOverview({ userId, userName }) {
   useEffect(() => {
     if (!userId) return;
 
-    const storedBudgetId = localStorage.getItem(`budgetId_${userId}`);
-    if (storedBudgetId) setBudgetId(storedBudgetId);
+    loadTransactions();
+
+    loadBudgets()
+      .then(setBudgetHistory)
+      .catch((error) => console.error("Failed to load budgets:", error));
 
     loadIncome(userId)
       .then(applyIncome)
@@ -47,43 +67,36 @@ export default function DashboardOverview({ userId, userName }) {
       .catch((error) => console.error("Failed to check membership:", error));
 
     // Transactions added on this page (QuickAdd) or the Transactions page
-    const handleBudgetUpdate = () => {
-      const currentBudgetId = localStorage.getItem(`budgetId_${userId}`);
-      if (currentBudgetId) {
-        setBudgetId(currentBudgetId);
-        loadTransactions(currentBudgetId);
-      }
-    };
+    const handleBudgetUpdate = () => loadTransactions();
     // Income saved on this page (QuickAdd) or the Goals page
     const handleIncomeUpdate = (e) => {
       if (e.detail) applyIncome(e.detail);
     };
 
+    // Budgets changed on the Budget page
+    const handleBudgetsUpdate = (e) => {
+      if (e.detail) setBudgetHistory(e.detail.history);
+    };
+
     window.addEventListener('budgetUpdated', handleBudgetUpdate);
     window.addEventListener(INCOME_UPDATED, handleIncomeUpdate);
+    window.addEventListener(BUDGETS_UPDATED, handleBudgetsUpdate);
     return () => {
       window.removeEventListener('budgetUpdated', handleBudgetUpdate);
       window.removeEventListener(INCOME_UPDATED, handleIncomeUpdate);
+      window.removeEventListener(BUDGETS_UPDATED, handleBudgetsUpdate);
     };
   }, [userId]);
-
-  // Load, then refresh periodically to catch new transactions
-  useEffect(() => {
-    if (!budgetId) return;
-    loadTransactions(budgetId);
-    const interval = setInterval(() => loadTransactions(budgetId), 3000);
-    return () => clearInterval(interval);
-  }, [budgetId]);
 
   // Last 6 months, oldest first. Each month uses the income that was in effect
   // then, so a later change never rewrites earlier months.
   const chartData = useMemo(() => {
     const now = new Date();
-    return Array.from({ length: CHART_MONTHS }, (_, i) => {
+    return withBandX(Array.from({ length: CHART_MONTHS }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1 - i), 1);
       const key = monthKey(d);
       const expenses = transactions
-        .filter((t) => monthKey(new Date(t.txn_date)) === key)
+        .filter((t) => t.month === key)
         .reduce((sum, t) => sum + Number(t.amount), 0);
       const income = incomeForMonth(incomeHistory, key);
       return {
@@ -93,23 +106,20 @@ export default function DashboardOverview({ userId, userName }) {
         // No savings figure for months before any income was set
         Savings: income === null ? null : Number((income - expenses).toFixed(2)),
       };
-    });
+    }));
   }, [transactions, incomeHistory]);
 
-  const hasChartData = transactions.length > 0 || incomeHistory.length > 0;
+  const monthLabels = chartData.map((d) => d.month);
 
-  // Spending by category, current month only
-  const categoryData = useMemo(() => {
-    const thisMonth = monthKey(new Date());
-    const totals = {};
-    transactions
-      .filter((t) => monthKey(new Date(t.txn_date)) === thisMonth)
-      .forEach((t) => {
-        const cat = t.category || 'Miscellaneous';
-        totals[cat] = (totals[cat] || 0) + Number(t.amount);
-      });
-    return Object.entries(totals).map(([name, value]) => ({ name, value: Number(value.toFixed(2)) }));
-  }, [transactions]);
+  // The chart months as "YYYY-MM", oldest first
+  const months = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: CHART_MONTHS }, (_, i) =>
+      monthKey(new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1 - i), 1))
+    );
+  }, []);
+
+  const hasChartData = transactions.length > 0 || incomeHistory.length > 0;
 
   return (
     <div className="space-y-6">
@@ -143,20 +153,32 @@ export default function DashboardOverview({ userId, userName }) {
 
       {/* Charts - Only Expense Graphs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Income vs Expenses Trend */}
+        {/* Income vs Expenses Trend, or (after "Detailed view") budget vs actual in its place */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          {showDetail ? (
+            <BudgetDetailChart
+              transactions={transactions}
+              budgetHistory={budgetHistory}
+              months={months}
+              focus={focus}
+              onFocus={setFocus}
+              onEditBudgets={() => navigate('/budget')}
+              onBack={closeDetail}
+            />
+          ) : (
+          <>
           <h3 className="text-lg font-semibold text-slate-900 mb-4">Income vs Expenses Trend</h3>
           {hasChartData ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="month" stroke="#64748b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" xAxisId={MONTH_AXIS_ID} />
+                {monthBandAxes(monthLabels)}
                 <YAxis stroke="#64748b" />
-                <Tooltip />
+                <Tooltip labelFormatter={labelAt(monthLabels)} formatter={(v) => `$${Number(v).toFixed(2)}`} />
                 <Legend />
-                <Line type="monotone" dataKey="Income" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="Expenses" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="Savings" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} />
+                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Income" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} />
+                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Expenses" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} />
+                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Savings" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -167,76 +189,81 @@ export default function DashboardOverview({ userId, userName }) {
               </div>
             </div>
           )}
-        </div>
-
-        {/* Spending by Category */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Spending by Category</h3>
-          {categoryData.length > 0 ? (
-            <>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={categoryData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {categoryData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="mt-4 space-y-2">
-                {categoryData.map((item, index) => (
-                  <div key={item.name} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="w-3 h-3 rounded-full" 
-                        style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                      ></div>
-                      <span className="text-slate-700">{item.name}</span>
-                    </div>
-                    <span className="font-medium text-slate-900">${item.value.toFixed(2)}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="h-[300px] flex items-center justify-center text-slate-400">
-              <div className="text-center">
-                <p className="text-lg mb-2">No spending data yet</p>
-                <p className="text-sm">Add transactions to see category breakdown</p>
-              </div>
-            </div>
+          <button
+            onClick={() => setShowDetail(true)}
+            className="mt-4 w-auto px-4 py-2 text-sm font-semibold rounded-lg border border-solid border-blue-600 bg-white hover:bg-blue-50 text-blue-700"
+          >
+            Detailed view: budget vs actual
+          </button>
+          </>
           )}
         </div>
+
+        {/* Spending by category; in the detailed view, how much of the budget is used
+            (click a category for its own pie) */}
+        {showDetail ? (
+          <BudgetUsagePie
+            transactions={transactions}
+            budgetHistory={budgetHistory}
+            month={months[months.length - 1]}
+            focus={focus}
+            onFocus={setFocus}
+            onSetBudget={() => navigate('/budget')}
+          />
+        ) : (
+          <SpendingPie transactions={transactions} month={months[months.length - 1]} />
+        )}
+      </div>
+
+      {/* Recent transactions (the same ones the chart above is built from) */}
+      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold text-slate-900">Recent Transactions</h3>
+          <button
+            onClick={() => navigate('/transactions')}
+            className="w-auto px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            View all →
+          </button>
+        </div>
+        {transactions.length > 0 ? (
+          <ul className="divide-y divide-slate-100">
+            {transactions.slice(0, RECENT_COUNT).map((t) => (
+              <li key={t.txn_id} className="flex items-center justify-between py-2 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="text-slate-500 w-14">
+                    {new Date(t.txn_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    {t.category}
+                  </span>
+                </div>
+                <span className="font-semibold text-slate-900">${Number(t.amount).toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">No transactions in the last {CHART_MONTHS} months yet.</p>
+        )}
       </div>
 
       {/* AI Tools Section */}
       <div className="mt-8">
         <div className="flex items-center gap-4 mb-4">
           <h2 className="text-2xl font-bold text-slate-900 whitespace-nowrap">AI Tools</h2>
-          <DemoBadge variant="work" />
           <button
             onClick={() => navigate('/ai-tools')}
-            className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="w-auto px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
           >
             Explore more tools
           </button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { id: 'credit-coach', title: 'AI Credit Coach', icon: Sparkles, color: 'blue', route: '/credit-coach' },
+            { id: 'credit-coach', title: 'AI Credit Coach', icon: Sparkles, color: 'blue', route: '/credit-coach', ai: true },
+            { id: 'what-if', title: 'What-If Simulator', icon: Brain, color: 'orange', route: '/what-if' },            
             { id: 'tax-advisor', title: 'Tax Advisor', icon: Calculator, color: 'purple', route: '/tax-advisor' },
-            { id: 'investments', title: 'Investments', icon: TrendingUp, color: 'green', route: '/investments' },
-            { id: 'what-if', title: 'What-If Simulator', icon: Brain, color: 'orange', route: '/what-if' }
+            { id: 'investments', title: 'Investments', icon: TrendingUp, color: 'green', route: '/investments' }
           ].map((tool) => {
             const Icon = tool.icon;
             const colorClasses = {
@@ -255,7 +282,7 @@ export default function DashboardOverview({ userId, userName }) {
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                  {tool.title} <DemoBadge variant="work" size="sm" compact />
+                  {tool.title} {!tool.ai && <DemoBadge variant="work" size="sm" compact />}
                 </h3>
               </div>
             );

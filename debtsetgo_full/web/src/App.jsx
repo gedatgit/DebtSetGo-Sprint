@@ -13,6 +13,7 @@ import Landing from "./components/Landing";
 import Navbar from "./components/Navbar";
 import DashboardOverview from "./components/DashboardOverview";
 import TransactionsPage from "./components/TransactionsPage";
+import BudgetPage from "./components/BudgetPage";
 import GoalsPage from "./components/GoalsPage";
 import AIToolsPage from "./components/AIToolsPage";
 import Profile from "./components/Profile";
@@ -215,6 +216,7 @@ export default function App() {
         <Route path="/app" element={<Dashboard userId={userId} userName={userName} />} />
         <Route path="/goals" element={<GoalsPage userId={userId} />} />
         <Route path="/transactions" element={<TransactionsPage userId={userId} />} />
+        <Route path="/budget" element={<BudgetPage userId={userId} />} />
         <Route path="/ai-tools" element={<AIToolsPage />} />
         <Route path="/profile" element={<Profile userId={userId} setUserName={setUserName} />} />
         <Route path="/profile/edit" element={<EditProfile userId={userId} />} />

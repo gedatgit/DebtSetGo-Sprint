@@ -9,8 +9,10 @@ services:
       MYSQL_USER: ${MYSQL_USER:-debtuser}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in debtsetgo_full/.env}
     # Only reachable from this machine (e.g. a local SQL client), not from the internet.
+    # Published on 3307 so it doesn't clash with a MySQL installed directly on the PC
+    # (which usually takes 3306). Containers still reach it as mysql:3306.
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - ./mysql_init.sql:/docker-entrypoint-initdb.d/mysql_init.sql
       - mysql_data:/var/lib/mysql
@@ -31,6 +33,25 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in debtsetgo_full/.env}
       MYSQL_DB: ${MYSQL_DB:-debtsetgo}
       PORT: 8080
+      # AI settings, taken from debtsetgo_full/.env (that file is only read by
+      # Compose, so each value has to be passed on here to reach the server).
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_PROVIDERS: ${AI_PROVIDERS:-}
+      AI_TOTAL_TIMEOUT_MS: ${AI_TOTAL_TIMEOUT_MS:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_JSON_MODE: ${OLLAMA_JSON_MODE:-}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_JSON_MODE: ${GEMINI_JSON_MODE:-}
+      GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-}
+      GEMINI_MAX_TOKENS: ${GEMINI_MAX_TOKENS:-}
+    # Lets the container reach Ollama running on this computer (also on Linux).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # Browsers reach the API through nginx (web service); this is for local debugging only.
     ports:
       - "127.0.0.1:8080:8080"

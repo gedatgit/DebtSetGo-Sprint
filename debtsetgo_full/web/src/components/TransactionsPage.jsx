@@ -1,32 +1,48 @@
-import { useState, useEffect } from "react";
-import { addExpense, getTransactions } from "../api";
+import { useState, useEffect, useMemo } from "react";
+import { addExpense, getMyTransactions } from "../api";
+import { monthKey } from "../income";
+import { CATEGORIES } from "../budget";
+
+const HISTORY_MONTHS = 12;
+
+/** "2026-11" → "November 2026" */
+const monthLabel = (key) =>
+  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
 
 export default function TransactionsPage({ userId }) {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Food");
-  const [budgetId, setBudgetId] = useState(null);
   const [transactions, setTransactions] = useState([]);
+  const [selectedMonth, setSelectedMonth] = useState("all");
   const [loading, setLoading] = useState(false);
 
-  const categories = ["Food", "Transport", "Entertainment", "Utilities", "Miscellaneous"];
+  const categories = CATEGORIES;
 
-  useEffect(() => {
-    const storedBudgetId = localStorage.getItem(`budgetId_${userId}`);
-    if (storedBudgetId) {
-      setBudgetId(storedBudgetId);
-      loadTransactions(storedBudgetId);
-    }
-  }, [userId]);
-
-  const loadTransactions = async (bid) => {
+  // The last 12 months, straight from the server (works on any browser).
+  const loadTransactions = async () => {
+    const now = new Date();
+    const from = monthKey(new Date(now.getFullYear(), now.getMonth() - (HISTORY_MONTHS - 1), 1));
     try {
-      const data = await getTransactions(bid);
-      setTransactions(data.sort((a, b) => new Date(b.txn_date) - new Date(a.txn_date)));
+      setTransactions(await getMyTransactions({ from, to: monthKey(now) }));
     } catch (error) {
       console.error("Failed to load transactions:", error);
     }
   };
+
+  useEffect(() => {
+    if (userId) loadTransactions();
+  }, [userId]);
+
+  // Months that have transactions, newest first, with their totals.
+  const months = useMemo(() => {
+    const totals = new Map();
+    for (const t of transactions) totals.set(t.month, (totals.get(t.month) || 0) + Number(t.amount));
+    return [...totals.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([key, total]) => ({ key, total }));
+  }, [transactions]);
+
+  const shown = selectedMonth === "all" ? transactions : transactions.filter((t) => t.month === selectedMonth);
+  const shownTotal = shown.reduce((sum, t) => sum + Number(t.amount), 0);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -44,19 +60,16 @@ export default function TransactionsPage({ userId }) {
         description: description.trim() || category.trim()
       });
 
-      localStorage.setItem(`budgetId_${userId}`, res.budgetId);
-      setBudgetId(res.budgetId);
-      
       // Trigger custom event for Dashboard to update
       window.dispatchEvent(new Event('budgetUpdated'));
-      
+
       // Clear form
       setAmount("");
       setDescription("");
       setCategory("Food");
-      
+
       // Reload transactions
-      await loadTransactions(res.budgetId);
+      await loadTransactions();
     } catch (error) {
       console.error("Failed to add transaction:", error);
       alert("Failed to add transaction. Please try again.");
@@ -145,11 +158,28 @@ export default function TransactionsPage({ userId }) {
 
       {/* Recent Transactions */}
       <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-slate-900">Recent Transactions</h2>
-          <span className="text-sm text-slate-500">{transactions.length} transactions</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 className="text-xl font-semibold text-slate-900">Transactions</h2>
+          <div className="flex items-center gap-3">
+            <select
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+              aria-label="Month"
+            >
+              <option value="all">Last {HISTORY_MONTHS} months</option>
+              {months.map((m) => (
+                <option key={m.key} value={m.key}>
+                  {monthLabel(m.key)} (${m.total.toFixed(2)})
+                </option>
+              ))}
+            </select>
+            <span className="text-sm text-slate-500 whitespace-nowrap">
+              {shown.length} transactions · ${shownTotal.toFixed(2)}
+            </span>
+          </div>
         </div>
-        {transactions.length > 0 ? (
+        {shown.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -161,7 +191,7 @@ export default function TransactionsPage({ userId }) {
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((transaction) => (
+                {shown.map((transaction) => (
                   <tr key={transaction.txn_id} className="border-b border-slate-100 hover:bg-slate-50">
                     <td className="py-3 px-4 text-sm text-slate-600">{formatDate(transaction.txn_date)}</td>
                     <td className="py-3 px-4 text-sm text-slate-900">{transaction.description || transaction.category}</td>

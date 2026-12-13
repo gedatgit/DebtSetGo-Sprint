@@ -329,7 +329,9 @@ body {
 html, body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes body a scroll container, which stops the
+     sticky navbar (Navbar.jsx) from staying at the top. */
+  overflow-x: clip;
 }
 
 /* Shell wrapper for logged-in pages */

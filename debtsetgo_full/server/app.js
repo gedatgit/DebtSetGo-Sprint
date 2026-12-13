@@ -16,6 +16,8 @@ import forumRoutes from "./routes/forum.js";
 import whatIfRoutes from "./routes/whatif.js";
 import membershipRoutes from "./routes/membership.js";
 import incomeRoutes from "./routes/income.js";
+import aiRoutes from "./routes/ai.js";
+import categoryBudgetRoutes from "./routes/categoryBudgets.js";
 
 export function createApp() {
   const app = express();
@@ -42,6 +44,8 @@ export function createApp() {
   app.use("/api/whatif", requireAuth, whatIfRoutes);
   app.use("/api/membership", requireAuth, membershipRoutes);
   app.use("/api/income", requireAuth, incomeRoutes);
+  app.use("/api/ai", requireAuth, aiRoutes);
+  app.use("/api/category-budgets", requireAuth, categoryBudgetRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

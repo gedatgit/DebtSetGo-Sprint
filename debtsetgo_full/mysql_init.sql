@@ -62,6 +62,24 @@ CREATE TABLE IF NOT EXISTS income_history (
 ) ENGINE=InnoDB;
 
 -- ===========================================================
+-- CATEGORY BUDGETS (categoryBudgets.js, Budget page)
+-- A monthly limit per spending category, stored as a history of changes like
+-- income_history: the budget for a month = the latest row with
+-- effective_month <= that month. amount 0 = no budget from that month on.
+-- ===========================================================
+CREATE TABLE IF NOT EXISTS category_budgets (
+    category_budget_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,
+    category        VARCHAR(100) NOT NULL,
+    effective_month DATE NOT NULL,            -- always the 1st of the month
+    amount          DECIMAL(12,2) NOT NULL,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+    UNIQUE KEY unique_budget_per_category_month (user_id, category, effective_month)
+) ENGINE=InnoDB;
+
+-- ===========================================================
 -- GOAL PLANNER (AI Goal Planner)
 -- ===========================================================
 CREATE TABLE IF NOT EXISTS goals (

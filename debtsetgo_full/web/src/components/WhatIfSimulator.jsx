@@ -1,8 +1,46 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { compareWhatIf } from "../api";
 import { DemoNotice } from "./DemoBadge";
+import CardPayoff from "./CardPayoff";
+
+// Two simulators on one page, picked with the buttons at the top. The choice is
+// in the address (?mode=save / ?mode=card), so other pages can link straight to
+// one (the Credit Coach does: server/ai/tools/appTools.js).
+const MODES = [
+  { id: "save", label: "Save vs. invest" },
+  { id: "card", label: "Pay off credit" },
+];
 
 export default function WhatIfSimulator({ userId }) {
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("mode") === "card" ? "card" : "save";
+
+  return (
+    <div>
+      <h2>What-If Simulator</h2>
+      <div className="mb-4 grid grid-cols-2 !gap-2" role="group" aria-label="Simulator">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            onClick={() => setParams({ mode: m.id }, { replace: true })}
+            aria-pressed={mode === m.id}
+            className={`mt-0 h-11 w-full rounded-lg border border-solid px-4 py-0 font-semibold ${
+              mode === m.id
+                ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {mode === "card" ? <CardPayoff userId={userId} /> : <SaveVsInvest userId={userId} />}
+    </div>
+  );
+}
+
+function SaveVsInvest({ userId }) {
   const [initialAmount, setInitialAmount] = useState("");
   const [monthlyContribution, setMonthlyContribution] = useState("");
   const [years, setYears] = useState("3");
@@ -72,7 +110,6 @@ export default function WhatIfSimulator({ userId }) {
 
   return (
     <div>
-      <h2>What-If Simulator</h2>
       <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
         Compare &quot;just saving&quot; vs. investing over time. If you leave rates empty, we use 2% for savings and 0–20% for investing.

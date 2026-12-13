@@ -2,6 +2,8 @@ import express from "express";
 import { db } from "../db.js";
 import { asyncHandler } from "../lib/errors.js";
 import { number } from "../lib/validate.js";
+import { HttpError } from "../lib/errors.js";
+import { cardPayoffPlan, minimumPayment } from "../lib/cardPayoff.js";
 
 const router = express.Router();
 
@@ -117,6 +119,33 @@ router.post(
       investingMin: investingMinScenario,
       investingMax: investingMaxScenario,
       note: "This is a simplified comparison for educational purposes only, not real financial advice.",
+    });
+  })
+);
+
+// POST /api/whatif/card-payoff
+// body: { balance, apr (percent, e.g. 24.99), payment, newCharges?, creditLimit? }
+// Your fixed monthly payment vs paying only the minimum (lib/cardPayoff.js).
+router.post(
+  "/card-payoff",
+  asyncHandler(async (req, res) => {
+    const balance = number(req.body.balance, "balance", { min: 1, max: 1e6 });
+    const aprPercent = number(req.body.apr, "apr", { min: 0, max: 60 });
+    const payment = number(req.body.payment, "payment", { min: 1, max: 1e6 });
+    const newCharges = number(req.body.newCharges, "newCharges", { min: 0, max: 1e5, required: false }) ?? 0;
+    const creditLimit = number(req.body.creditLimit, "creditLimit", { min: 1, max: 1e7, required: false });
+    const apr = aprPercent / 100;
+    if (creditLimit != null && balance > creditLimit) {
+      throw new HttpError(400, "The balance can't be more than the credit limit.");
+    }
+
+    const minimum = minimumPayment(balance, apr);
+    if (payment < minimum) {
+      throw new HttpError(400, `The payment must be at least the minimum, about ${minimum.toFixed(2)} this month.`);
+    }
+    res.json({
+      ...cardPayoffPlan({ balance, apr, payment, newCharges, creditLimit }),
+      note: "Simplified: interest is charged monthly at APR / 12, and the minimum is 1% of the balance plus interest (at least $25). Real cards differ a little. Educational only.",
     });
   })
 );

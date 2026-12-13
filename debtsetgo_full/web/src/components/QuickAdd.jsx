@@ -2,11 +2,17 @@ import { useState } from "react";
 import { addExpense } from "../api";
 import { saveIncome } from "../income";
 import { PlusCircle, Wallet } from "lucide-react";
+import { CATEGORIES } from "../budget";
 
-const CATEGORIES = ["Food", "Transport", "Entertainment", "Utilities", "Miscellaneous"];
-
+// Every field and button in both forms has the same height, and both forms use
+// the same 3-column grid, so the fields and buttons line up.
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500";
+  "w-full h-11 px-3 py-0 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500";
+// mt-0: the global button style (styles.css) adds a top margin that would push
+// the buttons below the fields next to them.
+const buttonClass =
+  "w-full h-11 mt-0 px-5 py-0 text-white rounded-lg transition-colors disabled:opacity-50 font-semibold whitespace-nowrap";
+const rowClass = "grid grid-cols-1 sm:grid-cols-3 gap-3";
 
 /**
  * Dashboard panel to add an expense or set monthly income without leaving the page.
@@ -36,8 +42,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
 
     setSavingExpense(true);
     try {
-      const res = await addExpense({ amount: value, category });
-      localStorage.setItem(`budgetId_${userId}`, res.budgetId);
+      await addExpense({ amount: value, category });
       window.dispatchEvent(new Event("budgetUpdated"));
       setAmount("");
       setExpenseMsg({ ok: true, text: `Added $${value.toFixed(2)} to ${category}.` });
@@ -99,7 +104,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
           <PlusCircle className="w-5 h-5 text-red-500" />
           <h3 className="text-lg font-semibold text-slate-900">Add expense</h3>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className={rowClass}>
           <input
             type="number"
             step="0.01"
@@ -126,7 +131,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
           <button
             type="submit"
             disabled={savingExpense}
-            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 font-semibold whitespace-nowrap"
+            className={`${buttonClass} bg-blue-600 hover:bg-blue-700`}
           >
             {savingExpense ? "Adding..." : "Add"}
           </button>
@@ -154,7 +159,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
             </strong>
           </span>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className={rowClass}>
           <input
             type="number"
             step="0.01"
@@ -164,12 +169,12 @@ export default function QuickAdd({ userId, monthlyIncome }) {
             onChange={(e) => setIncome(e.target.value)}
             placeholder="New monthly income ($)"
             aria-label="Monthly income"
-            className={inputClass}
+            className={`${inputClass} sm:col-span-2`}
           />
           <button
             type="submit"
             disabled={savingIncome}
-            className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 font-semibold whitespace-nowrap"
+            className={`${buttonClass} bg-green-600 hover:bg-green-700`}
           >
             {savingIncome ? "Saving..." : "Save"}
           </button>
