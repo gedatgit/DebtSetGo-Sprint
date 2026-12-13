@@ -47,32 +47,28 @@ export function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) 
     reminders.push({
       type: "starter",
       text: "If you open your first card, set a monthly reminder to pay the full balance.",
-      suggestedFrequency: "Monthly"
+      suggestedFrequency: "Monthly",
     });
   }
 
   // 有卡但偶尔/经常迟还
   if (hasCard && paysOnTime === "sometimes") {
     tips.push("Sometimes you miss or delay payments. Late payments can seriously hurt your credit score.");
-    must(
-      "Set up automatic payments for at least the minimum amount to avoid late fees."
-    );
+    must("Set up automatic payments for at least the minimum amount to avoid late fees.");
     reminders.push({
       type: "due-date",
       text: "Add a reminder 3–5 days before your credit card due date.",
-      suggestedFrequency: "Monthly before each due date"
+      suggestedFrequency: "Monthly before each due date",
     });
   }
 
   if (hasCard && paysOnTime === "rarely") {
     tips.push("You often pay late. This is one of the biggest negative factors for your credit score.");
-    must(
-      "Focus on paying on time for the next 6 months. Even small, consistent on-time payments help a lot."
-    );
+    must("Focus on paying on time for the next 6 months. Even small, consistent on-time payments help a lot.");
     reminders.push({
       type: "urgent",
       text: "Create a weekly reminder to check your balances and upcoming due dates.",
-      suggestedFrequency: "Weekly"
+      suggestedFrequency: "Weekly",
     });
   }
 
@@ -83,16 +79,12 @@ export function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) 
     reminders.push({
       type: "mid-cycle",
       text: "Set a mid-cycle reminder to make an extra payment if your balance is high.",
-      suggestedFrequency: "Once per billing cycle"
+      suggestedFrequency: "Once per billing cycle",
     });
   } else if (utilization === "medium") {
-    tips.push(
-      "Your utilization is moderate. Try to keep it under 30% and avoid running balances close to your limit."
-    );
+    tips.push("Your utilization is moderate. Try to keep it under 30% and avoid running balances close to your limit.");
   } else if (utilization === "low") {
-    tips.push(
-      "Your utilization is low. This is great for your credit score — keep balances small and manageable."
-    );
+    tips.push("Your utilization is low. This is great for your credit score — keep balances small and manageable.");
   } else if (hasCard && utilization === "unknown") {
     tips.push(
       "Not sure how much of your limit you use? Divide your card balance by your credit limit: under 30% is good."
@@ -106,9 +98,7 @@ export function buildCreditPlan({ hasCard, paysOnTime, utilization, numCards }) 
       "Consider closing only unused cards with no annual fee very carefully, as it may affect your credit age."
     );
   } else if (numCards === "one") {
-    tips.push(
-      "You have a single card. This is a good start — focus on perfect payment history and low utilization."
-    );
+    tips.push("You have a single card. This is a good start — focus on perfect payment history and low utilization.");
   }
 
   return { tips, reminders, critical };

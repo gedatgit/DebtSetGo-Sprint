@@ -9,7 +9,7 @@ export default function GoalsPage({ userId }) {
   const [formData, setFormData] = useState({
     name: "",
     targetAmount: "",
-    targetDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0]
+    targetDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split("T")[0],
   });
   const [monthlyIncome, setMonthlyIncome] = useState("");
   // Income currently in effect (from the server's income history)
@@ -49,23 +49,23 @@ export default function GoalsPage({ userId }) {
       alert("Please fill in all fields");
       return;
     }
-    
+
     setLoading(true);
     try {
       const data = await createGoal({
         userId,
         name: formData.name,
         targetAmount: Number(formData.targetAmount),
-        targetDate: formData.targetDate
+        targetDate: formData.targetDate,
       });
-      
+
       const goalDetails = await getGoal(data.goalId);
       setGoals([...goals, goalDetails]);
       setShowCreateForm(false);
       setFormData({
         name: "",
         targetAmount: "",
-        targetDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0]
+        targetDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split("T")[0],
       });
     } catch (error) {
       console.error("Failed to create goal:", error);
@@ -80,7 +80,6 @@ export default function GoalsPage({ userId }) {
     return (goal.completion * 100).toFixed(0);
   };
 
-
   return (
     <div className="space-y-6">
       <div>
@@ -93,9 +92,7 @@ export default function GoalsPage({ userId }) {
         <h2 className="text-2xl font-bold text-slate-900 mb-6">Monthly Income</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-base font-semibold text-slate-700 mb-3">
-              Your Monthly Income
-            </label>
+            <label className="block text-base font-semibold text-slate-700 mb-3">Your Monthly Income</label>
             <input
               type="number"
               value={monthlyIncome}
@@ -129,7 +126,7 @@ export default function GoalsPage({ userId }) {
             onClick={() => setShowCreateForm(!showCreateForm)}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
           >
-            {showCreateForm ? 'Cancel' : 'New Goal'}
+            {showCreateForm ? "Cancel" : "New Goal"}
           </button>
         </div>
 
@@ -140,7 +137,7 @@ export default function GoalsPage({ userId }) {
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Emergency Fund"
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 required
@@ -152,7 +149,7 @@ export default function GoalsPage({ userId }) {
                 <input
                   type="number"
                   value={formData.targetAmount}
-                  onChange={(e) => setFormData({...formData, targetAmount: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, targetAmount: e.target.value })}
                   placeholder="0.00"
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
                   required
@@ -163,7 +160,7 @@ export default function GoalsPage({ userId }) {
                 <input
                   type="date"
                   value={formData.targetDate}
-                  onChange={(e) => setFormData({...formData, targetDate: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
                   required
                 />
@@ -174,7 +171,7 @@ export default function GoalsPage({ userId }) {
               disabled={loading}
               className="w-full px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
-              {loading ? 'Creating...' : 'Create Goal'}
+              {loading ? "Creating..." : "Create Goal"}
             </button>
           </form>
         )}
@@ -188,20 +185,18 @@ export default function GoalsPage({ userId }) {
             {goals.map((goal, index) => (
               <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-slate-900">{goal.goal?.name || 'Goal'}</h3>
-                  <span className="text-sm font-medium text-green-600">
-                    {calculateProgress(goal)}% Complete
-                  </span>
+                  <h3 className="font-semibold text-slate-900">{goal.goal?.name || "Goal"}</h3>
+                  <span className="text-sm font-medium text-green-600">{calculateProgress(goal)}% Complete</span>
                 </div>
                 <div className="w-full bg-slate-200 rounded-full h-2 mb-2">
-                  <div 
-                    className="bg-green-600 h-2 rounded-full transition-all" 
+                  <div
+                    className="bg-green-600 h-2 rounded-full transition-all"
                     style={{ width: `${calculateProgress(goal)}%` }}
                   ></div>
                 </div>
                 <div className="text-sm text-slate-600">
-                  Target: ${goal.goal?.targetAmount?.toLocaleString() || 0} • 
-                  Due: {goal.goal?.targetDate ? new Date(goal.goal.targetDate).toLocaleDateString() : 'N/A'}
+                  Target: ${goal.goal?.targetAmount?.toLocaleString() || 0} • Due:{" "}
+                  {goal.goal?.targetDate ? new Date(goal.goal.targetDate).toLocaleDateString() : "N/A"}
                 </div>
               </div>
             ))}

@@ -60,19 +60,13 @@ export default function EducationalLibrary() {
           {topics.map((t) => (
             <li
               key={t.id}
-              className={
-                "library-topic-item" + (t.id === selectedId ? " active" : "")
-              }
+              className={"library-topic-item" + (t.id === selectedId ? " active" : "")}
               onClick={() => setSelectedId(t.id)}
             >
               <div className="library-topic-title">{t.title}</div>
               <div className="library-topic-meta">
                 <span className="badge">{t.level}</span>
-                {t.tags && t.tags.length > 0 && (
-                  <span className="library-topic-tags">
-                    {t.tags.join(" · ")}
-                  </span>
-                )}
+                {t.tags && t.tags.length > 0 && <span className="library-topic-tags">{t.tags.join(" · ")}</span>}
               </div>
             </li>
           ))}
@@ -94,9 +88,7 @@ export default function EducationalLibrary() {
             <p className="library-article-meta">
               Level: <strong>{article.level}</strong>
             </p>
-            <pre className="library-article-body">
-              {article.content}
-            </pre>
+            <pre className="library-article-body">{article.content}</pre>
           </div>
         )}
       </div>

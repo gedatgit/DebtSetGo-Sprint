@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DemoNotice } from "../../components/DemoBadge";
 
 const QUESTIONS = [
-  // —— 题目部分和之前一样，不需要改动 —— 
+  // —— 题目部分和之前一样，不需要改动 ——
   {
     id: "q1",
     text: "How do you usually pay your credit card bill?",
@@ -560,9 +560,12 @@ export default function AIMistakeLearner() {
   return (
     <div>
       <h2>AI Mistake-Learner</h2>
-      <DemoNotice variant="work">A fixed quiz that runs in your browser; nothing is saved. AI version in progress. Educational only.</DemoNotice>
+      <DemoNotice variant="work">
+        A fixed quiz that runs in your browser; nothing is saved. AI version in progress. Educational only.
+      </DemoNotice>
       <p className="section-subtitle">
-        Answer a questionnaire about your money habits. We&apos;ll highlight repeated patterns and suggest how to avoid the same mistakes.
+        Answer a questionnaire about your money habits. We&apos;ll highlight repeated patterns and suggest how to avoid
+        the same mistakes.
       </p>
 
       {/* 问题按顺序自然向下排列，整页变长 */}
@@ -600,15 +603,14 @@ export default function AIMistakeLearner() {
         <div className="tax-result" style={{ marginTop: "16px" }}>
           {result.mistakes.length === 0 ? (
             <p>
-              We did not detect strong negative patterns from your answers. Keep
-              building good habits and reviewing your money regularly.
+              We did not detect strong negative patterns from your answers. Keep building good habits and reviewing your
+              money regularly.
             </p>
           ) : (
             <>
               <h3>Patterns to Watch</h3>
               <p>
-                Based on your answers, you may be repeating some of these
-                mistakes. Start with the top 2–3 items below.
+                Based on your answers, you may be repeating some of these mistakes. Start with the top 2–3 items below.
               </p>
               <ul className="mistake-result-list">
                 {result.mistakes.map((m) => (
@@ -622,8 +624,8 @@ export default function AIMistakeLearner() {
                 ))}
               </ul>
               <p className="tax-note">
-                This tool uses simple rule-based logic, not real psychological
-                profiling. Use it as a reflection guide, not a judgment.
+                This tool uses simple rule-based logic, not real psychological profiling. Use it as a reflection guide,
+                not a judgment.
               </p>
             </>
           )}

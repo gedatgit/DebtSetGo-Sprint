@@ -44,10 +44,7 @@ router.get(
   "/:id",
   asyncHandler(async (req, res) => {
     const goalId = idParam(req.params.id);
-    const [goalRows] = await db.execute("SELECT * FROM goals WHERE goal_id = ? AND user_id = ?", [
-      goalId,
-      req.userId,
-    ]);
+    const [goalRows] = await db.execute("SELECT * FROM goals WHERE goal_id = ? AND user_id = ?", [goalId, req.userId]);
     if (!goalRows.length) throw new HttpError(404, "Goal not found");
 
     const [steps] = await db.execute("SELECT * FROM goal_steps WHERE goal_id = ?", [goalId]);

@@ -1,14 +1,24 @@
 // Page / when logged out: the public landing page.
-import { Link } from 'react-router-dom';
-import Logo from '../../components/Logo';
-import { Target, PieChart, CreditCard, Sparkles, Calculator, TrendingUp, Brain, BookOpen, MessageCircle } from 'lucide-react';
+import { Link } from "react-router-dom";
+import Logo from "../../components/Logo";
+import {
+  Target,
+  PieChart,
+  CreditCard,
+  Sparkles,
+  Calculator,
+  TrendingUp,
+  Brain,
+  BookOpen,
+  MessageCircle,
+} from "lucide-react";
 
 export default function LandingPage() {
   const scrollToFeatures = (e) => {
     e.preventDefault();
-    const features = document.getElementById('features');
+    const features = document.getElementById("features");
     if (features) {
-      features.scrollIntoView({ behavior: 'smooth' });
+      features.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -20,10 +30,7 @@ export default function LandingPage() {
           <div className="flex items-center justify-between h-16">
             <Logo size="md" />
             <div className="flex items-center gap-4">
-              <Link
-                to="/login"
-                className="text-slate-700 hover:text-slate-900 font-medium transition-colors"
-              >
+              <Link to="/login" className="text-slate-700 hover:text-slate-900 font-medium transition-colors">
                 Log in
               </Link>
               <Link
@@ -43,14 +50,12 @@ export default function LandingPage() {
           {/* Left Column - Text Content */}
           <div className="space-y-8">
             <div className="space-y-4">
-              <h1 className="text-5xl lg:text-6xl font-bold text-slate-900 leading-tight">
-                Build assets, not debt.
-              </h1>
+              <h1 className="text-5xl lg:text-6xl font-bold text-slate-900 leading-tight">Build assets, not debt.</h1>
               <p className="text-xl text-slate-600 leading-relaxed">
                 AI-powered planning, clear budgets, and student-first guidance — all in one place.
               </p>
             </div>
-            
+
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 to="/register"
@@ -93,7 +98,7 @@ export default function LandingPage() {
                   <div className="h-4 bg-slate-200 rounded w-24"></div>
                   <div className="h-4 bg-slate-200 rounded w-16"></div>
                 </div>
-                
+
                 {/* Mock Stats */}
                 <div className="grid grid-cols-3 gap-4">
                   <div className="bg-blue-50 rounded-lg p-3">
@@ -132,12 +137,8 @@ export default function LandingPage() {
       <section id="features" className="bg-slate-50 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-slate-900 mb-4">
-              Everything you need to manage your finances
-            </h2>
-            <p className="text-xl text-slate-600">
-              Powerful tools designed for students and young professionals
-            </p>
+            <h2 className="text-4xl font-bold text-slate-900 mb-4">Everything you need to manage your finances</h2>
+            <p className="text-xl text-slate-600">Powerful tools designed for students and young professionals</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-16">
@@ -148,7 +149,8 @@ export default function LandingPage() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Goal Planner</h3>
               <p className="text-slate-600 leading-relaxed">
-                Set financial targets and track your progress with AI-powered suggestions tailored to your income and expenses.
+                Set financial targets and track your progress with AI-powered suggestions tailored to your income and
+                expenses.
               </p>
             </div>
 
@@ -159,7 +161,8 @@ export default function LandingPage() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Budget Tracker</h3>
               <p className="text-slate-600 leading-relaxed">
-                Plan vs actual spending with clear visual charts. Get insights into where your money goes and optimize your budget.
+                Plan vs actual spending with clear visual charts. Get insights into where your money goes and optimize
+                your budget.
               </p>
             </div>
 
@@ -170,7 +173,8 @@ export default function LandingPage() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Transaction Management</h3>
               <p className="text-slate-600 leading-relaxed">
-                Auto-categorize expenses, track transactions, and get smart suggestions to improve your financial habits.
+                Auto-categorize expenses, track transactions, and get smart suggestions to improve your financial
+                habits.
               </p>
             </div>
           </div>
@@ -178,9 +182,7 @@ export default function LandingPage() {
           {/* AI Tools Section */}
           <div className="mt-16">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-slate-900 mb-4">
-                AI-Powered Financial Tools
-              </h2>
+              <h2 className="text-4xl font-bold text-slate-900 mb-4">AI-Powered Financial Tools</h2>
               <p className="text-xl text-slate-600">
                 Leverage artificial intelligence to make smarter financial decisions
               </p>
@@ -282,9 +284,7 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="bg-green-600 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Ready to take control of your finances?
-          </h2>
+          <h2 className="text-4xl font-bold text-white mb-4">Ready to take control of your finances?</h2>
           <p className="text-xl text-green-100 mb-8">
             Join thousands of students and professionals building better financial futures.
           </p>
@@ -302,13 +302,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <Logo size="sm" showText={false} />
-            <div className="text-sm">
-              © 2025 DebtSetGo. All rights reserved.
-            </div>
+            <div className="text-sm">© 2025 DebtSetGo. All rights reserved.</div>
           </div>
         </div>
       </footer>
     </div>
   );
 }
-

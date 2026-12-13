@@ -6,40 +6,29 @@ import { Check, Crown, Sparkles } from "lucide-react";
 import { DemoNotice } from "../../components/DemoBadge";
 
 const PLANS = [
-  { 
-    id: "1_month", 
-    name: "Monthly", 
+  {
+    id: "1_month",
+    name: "Monthly",
     price: "$9.99",
     period: "per month",
     description: "Perfect for trying out premium features",
-    features: [
-      "All premium tools access",
-      "Advanced analytics",
-      "Priority support",
-      "Cancel anytime"
-    ],
-    popular: false
+    features: ["All premium tools access", "Advanced analytics", "Priority support", "Cancel anytime"],
+    popular: false,
   },
-  { 
-    id: "3_months", 
-    name: "Quarterly", 
+  {
+    id: "3_months",
+    name: "Quarterly",
     price: "$24.99",
     period: "every 3 months",
     originalPrice: "$29.97",
     savings: "Save 17%",
     description: "Best value for short-term planning",
-    features: [
-      "All premium tools access",
-      "Advanced analytics",
-      "Priority support",
-      "Goal tracking",
-      "Export reports"
-    ],
-    popular: true
+    features: ["All premium tools access", "Advanced analytics", "Priority support", "Goal tracking", "Export reports"],
+    popular: true,
   },
-  { 
-    id: "1_year", 
-    name: "Annual", 
+  {
+    id: "1_year",
+    name: "Annual",
     price: "$79.99",
     period: "per year",
     originalPrice: "$119.88",
@@ -52,13 +41,13 @@ const PLANS = [
       "Goal tracking",
       "Export reports",
       "AI-powered insights",
-      "Custom dashboards"
+      "Custom dashboards",
     ],
-    popular: false
+    popular: false,
   },
-  { 
-    id: "lifetime", 
-    name: "Lifetime", 
+  {
+    id: "lifetime",
+    name: "Lifetime",
     price: "$199.99",
     period: "one-time payment",
     description: "Unlimited access forever",
@@ -71,9 +60,9 @@ const PLANS = [
       "AI-powered insights",
       "Custom dashboards",
       "Future feature updates",
-      "Lifetime support"
+      "Lifetime support",
     ],
-    popular: false
+    popular: false,
   },
 ];
 
@@ -132,11 +121,10 @@ export default function MembershipPlans({ userId }) {
               <Check className="w-6 h-6 text-white" />
             </div>
             <div>
-              <p className="font-semibold text-green-900">
-                You are currently a member
-              </p>
+              <p className="font-semibold text-green-900">You are currently a member</p>
               <p className="text-sm text-green-700">
-                Plan: <strong>{status.membershipPlan || "Active"}</strong> • You can upgrade or purchase another plan below
+                Plan: <strong>{status.membershipPlan || "Active"}</strong> • You can upgrade or purchase another plan
+                below
               </p>
             </div>
           </div>
@@ -162,14 +150,14 @@ export default function MembershipPlans({ userId }) {
                 </span>
               </div>
             )}
-            
+
             <div className="flex items-center justify-center mb-4">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                selected === plan.id ? "bg-green-100" : "bg-slate-100"
-              }`}>
-                <Sparkles className={`w-6 h-6 ${
-                  selected === plan.id ? "text-green-600" : "text-slate-600"
-                }`} />
+              <div
+                className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                  selected === plan.id ? "bg-green-100" : "bg-slate-100"
+                }`}
+              >
+                <Sparkles className={`w-6 h-6 ${selected === plan.id ? "text-green-600" : "text-slate-600"}`} />
               </div>
             </div>
 
@@ -202,9 +190,9 @@ export default function MembershipPlans({ userId }) {
             </div>
 
             <div className="mt-6 pt-4 border-t border-slate-200">
-              <div className={`w-full h-2 rounded-full ${
-                selected === plan.id ? "bg-green-500" : "bg-slate-200"
-              }`}></div>
+              <div
+                className={`w-full h-2 rounded-full ${selected === plan.id ? "bg-green-500" : "bg-slate-200"}`}
+              ></div>
             </div>
           </div>
         ))}
@@ -222,9 +210,7 @@ export default function MembershipPlans({ userId }) {
 
       {/* Trust Badge */}
       <div className="text-center pt-8 border-t border-slate-200">
-        <p className="text-sm text-slate-600">
-          🔒 Secure payment • Cancel anytime • 30-day money-back guarantee
-        </p>
+        <p className="text-sm text-slate-600">🔒 Secure payment • Cancel anytime • 30-day money-back guarantee</p>
       </div>
     </div>
   );

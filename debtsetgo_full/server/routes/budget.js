@@ -8,10 +8,10 @@ const router = express.Router();
 
 /** 404 unless the budget exists and belongs to the logged-in user. */
 async function assertOwnBudget(budgetId, userId) {
-  const [rows] = await db.execute(
-    "SELECT budget_id FROM budgets WHERE budget_id = ? AND user_id = ?",
-    [budgetId, userId]
-  );
+  const [rows] = await db.execute("SELECT budget_id FROM budgets WHERE budget_id = ? AND user_id = ?", [
+    budgetId,
+    userId,
+  ]);
   if (!rows.length) throw new HttpError(404, "Budget not found");
 }
 
@@ -28,11 +28,7 @@ router.post(
 
     // Find the current month's budget (create it if missing).
     // INSERT IGNORE + unique key avoids duplicates from two requests at once.
-    await db.execute("INSERT IGNORE INTO budgets (user_id, month, year) VALUES (?, ?, ?)", [
-      userId,
-      month,
-      year,
-    ]);
+    await db.execute("INSERT IGNORE INTO budgets (user_id, month, year) VALUES (?, ?, ?)", [userId, month, year]);
     const [budgetRows] = await db.execute(
       "SELECT budget_id FROM budgets WHERE user_id = ? AND month = ? AND year = ?",
       [userId, month, year]
@@ -108,10 +104,9 @@ router.get(
   asyncHandler(async (req, res) => {
     const budgetId = idParam(req.params.budgetId, "budgetId");
     await assertOwnBudget(budgetId, req.userId);
-    const [rows] = await db.execute(
-      "SELECT * FROM smart_suggestions WHERE budget_id = ? ORDER BY created_at DESC",
-      [budgetId]
-    );
+    const [rows] = await db.execute("SELECT * FROM smart_suggestions WHERE budget_id = ? ORDER BY created_at DESC", [
+      budgetId,
+    ]);
     res.json(rows);
   })
 );

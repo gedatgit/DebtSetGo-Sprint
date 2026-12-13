@@ -14,9 +14,7 @@ router.get(
   "/status/:userId",
   asyncHandler(async (req, res) => {
     assertSelf(req, req.params.userId);
-    const [rows] = await db.execute("SELECT is_member, membership_plan FROM users WHERE user_id = ?", [
-      req.userId,
-    ]);
+    const [rows] = await db.execute("SELECT is_member, membership_plan FROM users WHERE user_id = ?", [req.userId]);
     if (!rows.length) throw new HttpError(404, "User not found");
     res.json({
       isMember: rows[0].is_member == 1,
@@ -38,10 +36,7 @@ router.post(
       requiredString(String(req.body[field] ?? ""), field);
     }
 
-    await db.execute("UPDATE users SET is_member = 1, membership_plan = ? WHERE user_id = ?", [
-      plan,
-      req.userId,
-    ]);
+    await db.execute("UPDATE users SET is_member = 1, membership_plan = ? WHERE user_id = ?", [plan, req.userId]);
 
     res.json({ success: true, message: "Membership activated successfully.", plan });
   })

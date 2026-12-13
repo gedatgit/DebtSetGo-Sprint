@@ -80,9 +80,7 @@ function AiNote({ source }) {
 }
 
 export default function CoachRounds({ answers, tips, initial, onChange }) {
-  const [state, setState] = useState(
-    () => initial ?? { steps: [{ round: 0, items: tips }], choices: {}, final: null }
-  );
+  const [state, setState] = useState(() => initial ?? { steps: [{ round: 0, items: tips }], choices: {}, final: null });
   const [loading, setLoading] = useState(false);
   const [fallback, setFallback] = useState(null);
   const [error, setError] = useState("");
@@ -108,7 +106,14 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
       s.items
         .filter((i) => choices[i.id])
         // replaces: which tip a suggestion was offered instead of, so the final plan sees each problem's whole story.
-        .map((i) => ({ id: i.id, text: i.text, critical: !!i.critical, choice: choices[i.id], round: s.round, replaces: i.replaces }))
+        .map((i) => ({
+          id: i.id,
+          text: i.text,
+          critical: !!i.critical,
+          choice: choices[i.id],
+          round: s.round,
+          replaces: i.replaces,
+        }))
     );
 
   const submit = async (wantsFinal) => {
@@ -138,7 +143,13 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
             ...prev.steps,
             {
               round: data.round,
-              items: data.suggestions.map(({ id, text, critical, fromCode, replaces }) => ({ id, text, critical, replaces, fromCode: !!fromCode })),
+              items: data.suggestions.map(({ id, text, critical, fromCode, replaces }) => ({
+                id,
+                text,
+                critical,
+                replaces,
+                fromCode: !!fromCode,
+              })),
               message: data.message,
               criticalNote: data.criticalNote,
               source: data.source,
@@ -154,7 +165,9 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
     }
   };
 
-  const busyText = fallback ? "Trying another AI model… (this might take a few seconds)" : "Thinking… (this might take a few seconds)";
+  const busyText = fallback
+    ? "Trying another AI model… (this might take a few seconds)"
+    : "Thinking… (this might take a few seconds)";
   const goesToFinal = lastRound || cantCount === 0;
 
   return (
@@ -162,7 +175,9 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
       <h3>All tips ({tips.length})</h3>
       <p className="mb-2 mt-0 text-xl font-semibold text-slate-800">Mark each tip:</p>
       <div className="mb-3 flex flex-wrap items-center gap-3 text-2xl font-bold">
-        <span className="rounded-lg border-2 border-emerald-300 bg-emerald-50 px-4 py-2 text-emerald-700">✓ I can do this</span>
+        <span className="rounded-lg border-2 border-emerald-300 bg-emerald-50 px-4 py-2 text-emerald-700">
+          ✓ I can do this
+        </span>
         <span className="text-lg font-medium text-slate-500">or</span>
         <span className="rounded-lg border-2 border-red-300 bg-red-50 px-4 py-2 text-red-600">✗ I can't do this</span>
       </div>
@@ -272,7 +287,9 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
                   <li
                     key={b.chain}
                     className={`rounded-lg border px-3 py-2 text-sm ${
-                      b.critical ? "border-red-300 bg-red-50 font-medium text-red-800" : "border-amber-300 bg-amber-50 text-amber-900"
+                      b.critical
+                        ? "border-red-300 bg-red-50 font-medium text-red-800"
+                        : "border-amber-300 bg-amber-50 text-amber-900"
                     }`}
                   >
                     {b.critical && (
@@ -281,7 +298,9 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
                       </span>
                     )}
                     {b.text}
-                    {b.fromCode && final.source !== "rules" && <span className="ml-2 text-[11px] font-medium text-amber-700">(Not AI)</span>}
+                    {b.fromCode && final.source !== "rules" && (
+                      <span className="ml-2 text-[11px] font-medium text-amber-700">(Not AI)</span>
+                    )}
                   </li>
                 ))}
               </ul>

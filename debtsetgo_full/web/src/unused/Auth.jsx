@@ -23,7 +23,6 @@ export default function Auth({ setUserId }) {
 
   return (
     <div className="auth-wrapper">
-
       <div className="auth-card">
         <h2>Login / Register</h2>
 

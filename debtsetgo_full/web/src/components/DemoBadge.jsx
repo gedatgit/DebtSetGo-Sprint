@@ -34,11 +34,12 @@ export default function DemoBadge({ variant = "work", size = "md", compact = fal
 /** One-line explanation shown under a page title. */
 export function DemoNotice({ variant = "work", children }) {
   const tone =
-    variant === "frontend"
-      ? "bg-amber-50 border-amber-200 text-amber-900"
-      : "bg-blue-50 border-blue-200 text-blue-900";
+    variant === "frontend" ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-blue-50 border-blue-200 text-blue-900";
   return (
-    <div className={`mt-2 mb-4 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm ${tone}`} role="note">
+    <div
+      className={`mt-2 mb-4 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm ${tone}`}
+      role="note"
+    >
       <DemoBadge variant={variant} size="sm" />
       <span>{children}</span>
     </div>

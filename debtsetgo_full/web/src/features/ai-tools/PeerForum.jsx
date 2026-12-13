@@ -84,32 +84,20 @@ export default function PeerForum({ userId, userName }) {
   return (
     <div className="forum-wrapper">
       <h2>Peer Forum</h2>
-      <p className="section-subtitle">
-        Simple community chat space. All messages are visible to logged-in students.
-      </p>
+      <p className="section-subtitle">Simple community chat space. All messages are visible to logged-in students.</p>
 
       <div className="forum-box">
         <div className="forum-messages">
           {loading && <p>Loading messages...</p>}
           {error && <p className="error-message">{error}</p>}
 
-          {!loading && messages.length === 0 && (
-            <p className="forum-empty">No messages yet. Start the conversation!</p>
-          )}
+          {!loading && messages.length === 0 && <p className="forum-empty">No messages yet. Start the conversation!</p>}
 
           {messages.map((m) => (
-            <div
-              key={m.id}
-              className={
-                "forum-message" +
-                (m.user_id === Number(userId) ? " mine" : "")
-              }
-            >
+            <div key={m.id} className={"forum-message" + (m.user_id === Number(userId) ? " mine" : "")}>
               <div className="forum-message-header">
                 <span className="forum-username">{m.userName}</span>
-                <span className="forum-time">
-                  {new Date(m.created_at).toLocaleString()}
-                </span>
+                <span className="forum-time">{new Date(m.created_at).toLocaleString()}</span>
               </div>
               <div className="forum-message-body">{m.content}</div>
             </div>
@@ -138,7 +126,6 @@ export default function PeerForum({ userId, userName }) {
             {sending ? "Sending..." : "Send"}
           </button>
         </div>
-
       </div>
     </div>
   );

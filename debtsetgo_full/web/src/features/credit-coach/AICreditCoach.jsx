@@ -1,7 +1,17 @@
 // Page /credit-coach: the AI Credit Coach (questions, top priorities, charts, tips). Server: routes/ai.js, ai/tools/creditCoach.js.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceArea } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  ReferenceArea,
+} from "recharts";
 import { streamAICreditCoach } from "../../api";
 import CoachRounds from "./CoachRounds";
 
@@ -67,16 +77,27 @@ const bandOf = (v) => BANDS.find((b) => v < b.to) ?? BANDS[BANDS.length - 1];
 
 const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 const monthName = (key) =>
-  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", { month: "short", year: "numeric" });
+  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
 
 /** "Based on: …" so the user can see which of their data the advice used. */
 function BasedOn({ data }) {
   if (!data) return null;
   const { months = [] } = data;
   const period =
-    months.length === 0 ? null : months.length === 1 ? monthName(months[0]) : `${monthName(months[0])} – ${monthName(months[months.length - 1])}`;
+    months.length === 0
+      ? null
+      : months.length === 1
+        ? monthName(months[0])
+        : `${monthName(months[0])} – ${monthName(months[months.length - 1])}`;
   const items = [];
-  items.push(data.incomeMonthly != null ? `Income: ${money(data.incomeMonthly)} a month` : "Income: not entered yet (add it on the dashboard)");
+  items.push(
+    data.incomeMonthly != null
+      ? `Income: ${money(data.incomeMonthly)} a month`
+      : "Income: not entered yet (add it on the dashboard)"
+  );
   items.push(
     data.avgSpendingMonthly != null
       ? `Average spending: ${money(data.avgSpendingMonthly)} a month (${period})`
@@ -85,7 +106,9 @@ function BasedOn({ data }) {
   if (data.shortEachMonth) items.push(`You spend about ${money(data.shortEachMonth)} more than you earn each month`);
   if (data.leftOverEachMonth) items.push(`About ${money(data.leftOverEachMonth)} left over each month`);
   if (data.topCategory) {
-    items.push(`Biggest category you can cut: ${data.topCategory.name}, about ${money(data.topCategory.avgMonthly)} a month`);
+    items.push(
+      `Biggest category you can cut: ${data.topCategory.name}, about ${money(data.topCategory.avgMonthly)} a month`
+    );
   }
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
@@ -112,7 +135,9 @@ function HealthChart({ chart }) {
   const all = chart.signalId === ALL_CHANGES;
   const changeName = all ? "With all changes" : "With this change";
   return (
-    <div className={`rounded-xl border bg-white p-4 ${all ? "border-emerald-400 ring-1 ring-emerald-200" : "border-slate-200"}`}>
+    <div
+      className={`rounded-xl border bg-white p-4 ${all ? "border-emerald-400 ring-1 ring-emerald-200" : "border-slate-200"}`}
+    >
       <h4 className="m-0 text-base font-semibold text-slate-800">{chart.title}</h4>
       <p className="mt-1 mb-3 text-sm text-slate-600">{chart.caption}</p>
       <div className="h-[240px]">
@@ -143,18 +168,39 @@ function HealthChart({ chart }) {
               stroke="#64748b"
               fontSize={12}
               width={44}
-              label={{ value: "Credit health", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#64748b" }}
+              label={{
+                value: "Credit health",
+                angle: -90,
+                position: "insideLeft",
+                offset: 12,
+                fontSize: 11,
+                fill: "#64748b",
+              }}
             />
             <Tooltip formatter={(v, name) => [`${v} / 100 (${bandOf(v).label})`, name]} />
             <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 12 }} />
-            <Line type="monotone" dataKey="current" name="If nothing changes" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 4" dot={false} />
+            <Line
+              type="monotone"
+              dataKey="current"
+              name="If nothing changes"
+              stroke="#94a3b8"
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+            />
             <Line type="monotone" dataKey="improved" name={changeName} stroke="#10b981" strokeWidth={2.5} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-2 mb-0 text-xs text-slate-500">
-        Today: <strong style={{ color: today.text }}>{chart.now} ({today.label})</strong> · in 12 months:{" "}
-        {chart.currentEnd} if nothing changes, <strong style={{ color: later.text }}>{chart.improvedEnd} ({later.label})</strong>{" "}
+        Today:{" "}
+        <strong style={{ color: today.text }}>
+          {chart.now} ({today.label})
+        </strong>{" "}
+        · in 12 months: {chart.currentEnd} if nothing changes,{" "}
+        <strong style={{ color: later.text }}>
+          {chart.improvedEnd} ({later.label})
+        </strong>{" "}
         {changeName.toLowerCase()}
         {chart.gain > 0 && <strong className="text-emerald-700"> (+{chart.gain})</strong>}
       </p>
@@ -215,7 +261,12 @@ export default function AICreditCoach({ userId }) {
       const at = new Date().toISOString();
       localStorage.setItem(
         saveKey(userId),
-        JSON.stringify({ form: { hasCard, paysOnTime, utilization, numCards }, result: data, savedAt: at, rounds: null })
+        JSON.stringify({
+          form: { hasCard, paysOnTime, utilization, numCards },
+          result: data,
+          savedAt: at,
+          rounds: null,
+        })
       );
       setResult(data);
       setSavedAt(at);
@@ -319,8 +370,13 @@ export default function AICreditCoach({ userId }) {
         {result && savedAt && !loading && (
           <p className="mt-2 text-xs text-slate-500">
             Saved plan from{" "}
-            {new Date(savedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.
-            It stays here until you press Reset.
+            {new Date(savedAt).toLocaleString("en-US", {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+            })}
+            . It stays here until you press Reset.
           </p>
         )}
         {loading && fallback && (
@@ -371,8 +427,8 @@ export default function AICreditCoach({ userId }) {
                 </p>
                 <ul className="mb-0 mt-2 list-disc space-y-0.5 pl-5">
                   <li>
-                    It combines the factors credit scores weigh most: paying on time (35%), how much of your limit you use
-                    (30%), how long you've had credit (15%), new accounts (10%) and types of credit (10%).
+                    It combines the factors credit scores weigh most: paying on time (35%), how much of your limit you
+                    use (30%), how long you've had credit (15%), new accounts (10%) and types of credit (10%).
                   </li>
                   <li>
                     <strong>100</strong> means always on time, low card use and a long history. <strong>0</strong> means

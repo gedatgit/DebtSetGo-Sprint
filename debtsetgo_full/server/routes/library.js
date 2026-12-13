@@ -35,7 +35,7 @@ Budgeting Basics for Students
 5. Track your spending
    - You can use DebtSetGo Budget Tracker, a spreadsheet, or a notes app.
    - The goal is not perfection — it's awareness.
-`
+`,
   },
   {
     id: "credit-score",
@@ -64,7 +64,7 @@ Understanding Your Credit Score
    - Use a student credit card or secured card.
    - Pay the full balance every month.
    - Avoid maxing out your card.
-`
+`,
   },
   {
     id: "emergency-fund",
@@ -90,7 +90,7 @@ Building an Emergency Fund
 4. How to build it slowly
    - Save a small fixed amount every month ($10–$30).
    - Add extra when you get unexpected money (gifts, bonuses, refunds).
-`
+`,
   },
   {
     id: "investing-vs-saving",
@@ -119,8 +119,8 @@ Saving vs. Investing
 4. As a student
    - First build a small emergency fund.
    - Then start small with diversified, low-cost investments (for example, broad market ETFs).
-`
-  }
+`,
+  },
 ];
 
 // GET /api/library -> 返回列表（不含大段 content）

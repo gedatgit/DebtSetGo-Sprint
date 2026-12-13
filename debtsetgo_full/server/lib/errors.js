@@ -12,8 +12,7 @@ export class HttpError extends Error {
  * Express 4 does not catch rejected promises from async handlers; without this,
  * a thrown error in an async route leaves the request hanging.
  */
-export const asyncHandler = (fn) => (req, res, next) =>
-  Promise.resolve(fn(req, res, next)).catch(next);
+export const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 export function notFound(req, res) {
   res.status(404).json({ error: "Not found" });

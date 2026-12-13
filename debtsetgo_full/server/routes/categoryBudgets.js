@@ -24,7 +24,8 @@ export function readMonth(value, now = new Date()) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(value));
   if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) throw new HttpError(400, "month must be YYYY-MM");
   const index = Number(m[1]) * 12 + Number(m[2]) - 1;
-  if (index > current + MAX_MONTHS_AHEAD) throw new HttpError(400, `month can be at most ${MAX_MONTHS_AHEAD} months ahead`);
+  if (index > current + MAX_MONTHS_AHEAD)
+    throw new HttpError(400, `month can be at most ${MAX_MONTHS_AHEAD} months ahead`);
   if (index < current - 120) throw new HttpError(400, "month is too far in the past");
   return `${m[1]}-${m[2]}-01`;
 }

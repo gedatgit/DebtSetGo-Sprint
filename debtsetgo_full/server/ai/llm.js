@@ -39,7 +39,10 @@ export function loadProviders(env = process.env) {
     const key = name.toUpperCase();
     const baseURL = env[`${key}_BASE_URL`];
     const apiKey = env[`${key}_API_KEY`];
-    const models = (env[`${key}_MODEL`] || "").split(",").map((m) => m.trim()).filter(Boolean);
+    const models = (env[`${key}_MODEL`] || "")
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
     if (!baseURL || !apiKey || models.length === 0) continue;
     const jsonMode = (env[`${key}_JSON_MODE`] ?? "true").toLowerCase() !== "false";
     // Optional: a slower provider (a local model loading onto the GPU) can get more time.
@@ -203,7 +206,14 @@ export async function askAI({
           return { ok: true, data, provider: provider.name, model: provider.model, ms: Date.now() - startedAt };
         } catch (checkErr) {
           if (attempt === 2) {
-            log({ ...entry, ok: false, attempt, ms: Date.now() - t0, reason: "invalid_answer", detail: checkErr.message });
+            log({
+              ...entry,
+              ok: false,
+              attempt,
+              ms: Date.now() - t0,
+              reason: "invalid_answer",
+              detail: checkErr.message,
+            });
             break;
           }
           const correction = `That JSON was invalid: ${checkErr.message}. Reply with corrected JSON only.`;

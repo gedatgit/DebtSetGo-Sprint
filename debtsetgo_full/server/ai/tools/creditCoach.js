@@ -15,8 +15,16 @@ export const FREQUENCIES = {
 // Ties in severity are broken by this order (decision C2: late payments first,
 // then overspending and high utilization, then the rest).
 const SIGNAL_ORDER = [
-  "late_often", "late_sometimes", "overspending", "util_high", "no_card", "many_cards", "doing_well",
-  "top_category", "has_leftover", "no_income_data",
+  "late_often",
+  "late_sometimes",
+  "overspending",
+  "util_high",
+  "no_card",
+  "many_cards",
+  "doing_well",
+  "top_category",
+  "has_leftover",
+  "no_income_data",
 ];
 
 const ceil10 = (n) => Math.ceil(n / 10) * 10;
@@ -66,16 +74,24 @@ export function buildSignals(answers, ctx) {
     add(
       "overspending",
       2,
-      `Spent more than income ${overText(months)}` + (cut ? `; cutting about ${money(cut)} a month would stop that` : "")
+      `Spent more than income ${overText(months)}` +
+        (cut ? `; cutting about ${money(cut)} a month would stop that` : "")
     );
   }
 
-  if (!s.some((x) => x.severity > 0)) add("doing_well", 1, "Pays on time, keeps card use low, and spends within income");
+  if (!s.some((x) => x.severity > 0))
+    add("doing_well", 1, "Pays on time, keeps card use low, and spends within income");
 
   // Context the AI can use to personalize the advice (decision "Additionally": spending habits).
   const top = ctx.spending.topCategory;
-  if (top) add("top_category", 0, `Biggest spending category: ${top.name}, about ${money(top.avgMonthly)} a month (${top.share}% of spending)`);
-  if (ctx.leftoverMonthly > 0) add("has_leftover", 0, `About ${money(ctx.leftoverMonthly)} left over per month on average`);
+  if (top)
+    add(
+      "top_category",
+      0,
+      `Biggest spending category: ${top.name}, about ${money(top.avgMonthly)} a month (${top.share}% of spending)`
+    );
+  if (ctx.leftoverMonthly > 0)
+    add("has_leftover", 0, `About ${money(ctx.leftoverMonthly)} left over per month on average`);
   if (ctx.income.current == null) add("no_income_data", 0, "Monthly income not entered");
 
   return sortSignals(s);
@@ -146,7 +162,8 @@ const CHART_TITLES = {
   late_often: () => "If you paid on time every month",
   late_sometimes: () => "If you paid on time every month",
   util_high: () => "If you kept card use under 30% of your limit",
-  overspending: (cut) => (cut ? `If you cut spending by about ${money(cut)} a month` : "If you kept spending under your income"),
+  overspending: (cut) =>
+    cut ? `If you cut spending by about ${money(cut)} a month` : "If you kept spending under your income",
   no_card: () => "If you opened a starter card and paid it on time",
   many_cards: () => "If you stopped opening new cards",
 };
@@ -214,7 +231,9 @@ function defaultPriority(id, ctx) {
       "Even an occasional late payment stays on your report, so making every payment on time matters most.",
     ],
     overspending: [
-      cut ? `Cut about ${money(cut)} a month${top ? `, starting with ${top}` : ""}.` : "Keep your monthly spending below your income.",
+      cut
+        ? `Cut about ${money(cut)} a month${top ? `, starting with ${top}` : ""}.`
+        : "Keep your monthly spending below your income.",
       "Spending more than you earn is how card balances start to build up.",
     ],
     util_high: [
@@ -252,8 +271,10 @@ function defaultCaption(chart) {
 function templateSummary(signals, ctx) {
   const ids = new Set(signals.map((s) => s.id));
   const parts = [];
-  if (ids.has("late_often") || ids.has("late_sometimes")) parts.push("Paying on time every month is the first thing to fix.");
-  if (ids.has("overspending")) parts.push("You've been spending more than you earn, which can push balances onto your card.");
+  if (ids.has("late_often") || ids.has("late_sometimes"))
+    parts.push("Paying on time every month is the first thing to fix.");
+  if (ids.has("overspending"))
+    parts.push("You've been spending more than you earn, which can push balances onto your card.");
   if (ids.has("util_high")) parts.push("Your card balance is high compared with your limit.");
   if (ids.has("no_card")) parts.push("You don't have a credit history yet, so the goal is to start one safely.");
   if (ids.has("doing_well")) parts.push("You're already doing the things that matter most.");
@@ -339,7 +360,10 @@ export function spendingTips(signals, ctx) {
     });
   }
   if (has("no_income_data")) {
-    tips.push({ text: "Add your monthly income on the dashboard so the coach can compare it with your spending.", critical: false });
+    tips.push({
+      text: "Add your monthly income on the dashboard so the coach can compare it with your spending.",
+      critical: false,
+    });
   }
   return tips;
 }
@@ -350,10 +374,9 @@ export function spendingTips(signals, ctx) {
  */
 export function tipList(signals, ctx, rulePlan) {
   const critical = new Set(rulePlan.critical ?? []);
-  return [
-    ...spendingTips(signals, ctx),
-    ...rulePlan.tips.map((text) => ({ text, critical: critical.has(text) })),
-  ].map((t, i) => ({ id: `t${i + 1}`, ...t }));
+  return [...spendingTips(signals, ctx), ...rulePlan.tips.map((text) => ({ text, critical: critical.has(text) }))].map(
+    (t, i) => ({ id: `t${i + 1}`, ...t })
+  );
 }
 
 // Reminder topics that only fit users with a matching problem. A reminder about a
@@ -381,9 +404,20 @@ function checkReminderTopic(value, answers, where) {
 }
 
 const BANNED = [
-  /\bvisa\b/i, /\bmaster ?card\b/i, /\bamerican express\b/i, /\bamex\b/i, /\bdiscover (it|card)\b/i, /\bchase\b/i,
-  /\bcapital one\b/i, /\bciti(bank)?\b/i, /\bwells fargo\b/i, /\bbank of america\b/i, /\bsynchrony\b/i, /\bbarclays\b/i,
-  /\bguarantee/i, /\bcredit score of\b/i,
+  /\bvisa\b/i,
+  /\bmaster ?card\b/i,
+  /\bamerican express\b/i,
+  /\bamex\b/i,
+  /\bdiscover (it|card)\b/i,
+  /\bchase\b/i,
+  /\bcapital one\b/i,
+  /\bciti(bank)?\b/i,
+  /\bwells fargo\b/i,
+  /\bbank of america\b/i,
+  /\bsynchrony\b/i,
+  /\bbarclays\b/i,
+  /\bguarantee/i,
+  /\bcredit score of\b/i,
 ];
 
 /** Every number in the text must come from DATA (small counts like "3 months" are fine). */
@@ -470,7 +504,9 @@ export function validateAnswer(answer, input) {
 
   const charts = (Array.isArray(answer.charts) ? answer.charts : []).map((c, i) => {
     if (!chartIds.includes(c?.signalId)) {
-      throw new Error(`charts[${i}].signalId "${c?.signalId}" is not allowed; use only: ${chartIds.join(", ") || "(none)"}`);
+      throw new Error(
+        `charts[${i}].signalId "${c?.signalId}" is not allowed; use only: ${chartIds.join(", ") || "(none)"}`
+      );
     }
     return { signalId: c.signalId, caption: text(c.caption, `charts[${i}].caption`, { max: 220 }) };
   });
@@ -491,7 +527,13 @@ export function ruleAnswer({ signals, charts, ctx, rulePlan }) {
   return {
     summary: templateSummary(signals, ctx),
     // No AI, no tool buttons: only the AI decides which tools help.
-    priorities: prioritySignals(signals).map((s) => ({ signalId: s.id, severity: s.severity, ...defaultPriority(s.id, ctx), tools: [], byAI: false })),
+    priorities: prioritySignals(signals).map((s) => ({
+      signalId: s.id,
+      severity: s.severity,
+      ...defaultPriority(s.id, ctx),
+      tools: [],
+      byAI: false,
+    })),
     reminders: ruleReminders(rulePlan),
     charts: charts.map((c) => ({ ...c, caption: defaultCaption(c) })),
   };
@@ -519,7 +561,14 @@ export function finalize(aiAnswer, { signals, charts, ctx, rulePlan }) {
     priorities: prioritySignals(signals).map((s) => {
       const p = byId.get(s.id);
       return p
-        ? { signalId: s.id, severity: s.severity, action: p.action, why: p.why, tools: toolButtons(p.tools), byAI: true }
+        ? {
+            signalId: s.id,
+            severity: s.severity,
+            action: p.action,
+            why: p.why,
+            tools: toolButtons(p.tools),
+            byAI: true,
+          }
         : { signalId: s.id, severity: s.severity, ...defaultPriority(s.id, ctx), tools: [], byAI: false };
     }),
     reminders: aiAnswer.reminders.length

@@ -8,11 +8,11 @@ const router = express.Router();
 
 // 简化版州税率表（示例）
 const STATE_TAX_CONFIG = {
-  "California": { rate: 0.06 },
-  "Texas":      { rate: 0.00 },
-  "New York":   { rate: 0.058 },
-  "Georgia":    { rate: 0.05 },
-  "Default":    { rate: 0.05 }
+  California: { rate: 0.06 },
+  Texas: { rate: 0.0 },
+  "New York": { rate: 0.058 },
+  Georgia: { rate: 0.05 },
+  Default: { rate: 0.05 },
 };
 
 // 工具函数：根据州名拿税率
@@ -55,8 +55,8 @@ router.post(
       annualIncome && annualIncome > 0
         ? Number(annualIncome)
         : profile.income_monthly
-        ? Number(profile.income_monthly) * 12
-        : 0;
+          ? Number(profile.income_monthly) * 12
+          : 0;
 
     const stateName = profile.state;
     const rate = getStateRate(stateName);
@@ -74,8 +74,8 @@ router.post(
       annualIncome: incomeYear,
       stateTax: Number(stateTax.toFixed(2)),
       withheld: Number(withheldNum.toFixed(2)),
-      refund: Number(refund.toFixed(2)),        // 正数 = 预计退税；负数 = 预计补税
-      effectiveRate: Number((effectiveRate * 100).toFixed(2)) // %
+      refund: Number(refund.toFixed(2)), // 正数 = 预计退税；负数 = 预计补税
+      effectiveRate: Number((effectiveRate * 100).toFixed(2)), // %
     });
   })
 );

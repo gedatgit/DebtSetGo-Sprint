@@ -8,7 +8,10 @@ const HISTORY_MONTHS = 12;
 
 /** "2026-11" → "November 2026" */
 const monthLabel = (key) =>
-  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 
 export default function TransactionsPage({ userId }) {
   const [amount, setAmount] = useState("");
@@ -58,11 +61,11 @@ export default function TransactionsPage({ userId }) {
         userId,
         amount: Number(amount),
         category: category.trim(),
-        description: description.trim() || category.trim()
+        description: description.trim() || category.trim(),
       });
 
       // Trigger custom event for Dashboard to update
-      window.dispatchEvent(new Event('budgetUpdated'));
+      window.dispatchEvent(new Event("budgetUpdated"));
 
       // Clear form
       setAmount("");
@@ -80,12 +83,12 @@ export default function TransactionsPage({ userId }) {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -102,9 +105,7 @@ export default function TransactionsPage({ userId }) {
         <form onSubmit={handleAdd} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Amount *
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Amount *</label>
               <input
                 type="number"
                 step="0.01"
@@ -116,9 +117,7 @@ export default function TransactionsPage({ userId }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Description
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
               <input
                 type="text"
                 value={description}
@@ -128,9 +127,7 @@ export default function TransactionsPage({ userId }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Category *
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Category *</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -151,7 +148,7 @@ export default function TransactionsPage({ userId }) {
               disabled={loading}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
             >
-              {loading ? 'Adding...' : 'Add Transaction'}
+              {loading ? "Adding..." : "Add Transaction"}
             </button>
           </div>
         </form>
@@ -195,7 +192,9 @@ export default function TransactionsPage({ userId }) {
                 {shown.map((transaction) => (
                   <tr key={transaction.txn_id} className="border-b border-slate-100 hover:bg-slate-50">
                     <td className="py-3 px-4 text-sm text-slate-600">{formatDate(transaction.txn_date)}</td>
-                    <td className="py-3 px-4 text-sm text-slate-900">{transaction.description || transaction.category}</td>
+                    <td className="py-3 px-4 text-sm text-slate-900">
+                      {transaction.description || transaction.category}
+                    </td>
                     <td className="py-3 px-4">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         {transaction.category}

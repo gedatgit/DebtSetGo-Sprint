@@ -31,7 +31,10 @@ const USERS = [
     fullName: "Demo Overspender",
     profile: { age: 20, state: "Georgia", hasCard: true },
     // Income changes: [months ago, amount]
-    income: [[5, 1500], [2, 1800]],
+    income: [
+      [5, 1500],
+      [2, 1800],
+    ],
     spending: [
       { Utilities: 700, Food: 420, Transport: 120, Entertainment: 160, Miscellaneous: 90 },
       { Utilities: 700, Food: 480, Transport: 130, Entertainment: 200, Miscellaneous: 140 },
@@ -41,7 +44,10 @@ const USERS = [
       { Utilities: 700, Food: 210, Transport: 60, Entertainment: 90 },
     ],
     // Budget changes: [months ago, { category: monthly limit }]. Miscellaneous is left unbudgeted.
-    budgets: [[5, { Food: 500, Entertainment: 200, Transport: 150, Utilities: 700 }], [2, { Food: 550 }]],
+    budgets: [
+      [5, { Food: 500, Entertainment: 200, Transport: 150, Utilities: 700 }],
+      [2, { Food: 550 }],
+    ],
     goal: { name: "Emergency fund", target: 1500, monthsAhead: 10 },
   },
   {
@@ -89,7 +95,10 @@ const USERS = [
       { Food: 270, Transport: 65, Entertainment: 90 },
       { Food: 90, Transport: 20 },
     ],
-    budgets: [[5, { Food: 250 }], [1, { Food: 280 }]],
+    budgets: [
+      [5, { Food: 250 }],
+      [1, { Food: 280 }],
+    ],
     goal: null,
   },
 ];
@@ -110,7 +119,9 @@ function transactionsFor(amount, { year, month }, isCurrent) {
 async function seedUser(u, passwordHash) {
   await db.execute("DELETE FROM users WHERE email = ?", [u.email]); // cascades to all their data
   const [res] = await db.execute("INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)", [
-    u.email, u.fullName, passwordHash,
+    u.email,
+    u.fullName,
+    passwordHash,
   ]);
   const userId = res.insertId;
 
@@ -122,7 +133,9 @@ async function seedUser(u, passwordHash) {
 
   for (const [back, amount] of u.income) {
     await db.execute("INSERT INTO income_history (user_id, effective_month, amount) VALUES (?, ?, ?)", [
-      userId, firstOf(monthsAgo(back)), amount,
+      userId,
+      firstOf(monthsAgo(back)),
+      amount,
     ]);
   }
 
@@ -132,12 +145,19 @@ async function seedUser(u, passwordHash) {
     if (!cats.length) continue;
     const back = months - 1 - i;
     const ym = monthsAgo(back);
-    const [b] = await db.execute("INSERT INTO budgets (user_id, month, year) VALUES (?, ?, ?)", [userId, ym.month, ym.year]);
+    const [b] = await db.execute("INSERT INTO budgets (user_id, month, year) VALUES (?, ?, ?)", [
+      userId,
+      ym.month,
+      ym.year,
+    ]);
     let total = 0;
     for (const [category, amount] of cats) {
       for (const t of transactionsFor(amount, ym, back === 0)) {
         await db.execute("INSERT INTO transactions (budget_id, category, amount, txn_date) VALUES (?, ?, ?, ?)", [
-          b.insertId, category, t.amount, t.date,
+          b.insertId,
+          category,
+          t.amount,
+          t.date,
         ]);
         total += t.amount;
       }
@@ -157,7 +177,10 @@ async function seedUser(u, passwordHash) {
   if (u.goal) {
     const d = new Date(now.getFullYear(), now.getMonth() + u.goal.monthsAhead, 1);
     await db.execute("INSERT INTO goals (user_id, name, target_amount, target_date) VALUES (?, ?, ?, ?)", [
-      userId, u.goal.name, u.goal.target, firstOf({ year: d.getFullYear(), month: d.getMonth() + 1 }),
+      userId,
+      u.goal.name,
+      u.goal.target,
+      firstOf({ year: d.getFullYear(), month: d.getMonth() + 1 }),
     ]);
   }
   return userId;

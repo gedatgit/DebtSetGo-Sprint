@@ -66,10 +66,7 @@ export default function InvestmentRecommender({ userId }) {
 
         <label>
           Risk Profile
-          <select
-            value={riskProfile}
-            onChange={(e) => setRiskProfile(e.target.value)}
-          >
+          <select value={riskProfile} onChange={(e) => setRiskProfile(e.target.value)}>
             <option value="Conservative">Conservative</option>
             <option value="Balanced">Balanced</option>
             <option value="Growth">Growth</option>
@@ -78,10 +75,7 @@ export default function InvestmentRecommender({ userId }) {
 
         <label>
           Time Horizon
-          <select
-            value={horizonYears}
-            onChange={(e) => setHorizonYears(e.target.value)}
-          >
+          <select value={horizonYears} onChange={(e) => setHorizonYears(e.target.value)}>
             <option value="1">&le; 1 year</option>
             <option value="3">1–3 years</option>
             <option value="5">3–5 years</option>
@@ -90,19 +84,11 @@ export default function InvestmentRecommender({ userId }) {
         </label>
 
         <label className="checkbox-line">
-          <input
-            type="checkbox"
-            checked={needsLiquidity}
-            onChange={(e) => setNeedsLiquidity(e.target.checked)}
-          />
-          I may need this money in the next 1–2 years.
+          <input type="checkbox" checked={needsLiquidity} onChange={(e) => setNeedsLiquidity(e.target.checked)} />I may
+          need this money in the next 1–2 years.
         </label>
 
-        <button
-          className="primary-btn"
-          disabled={loading}
-          onClick={handleRecommend}
-        >
+        <button className="primary-btn" disabled={loading} onClick={handleRecommend}>
           {loading ? "Generating..." : "Get Recommendations"}
         </button>
 
@@ -116,14 +102,18 @@ export default function InvestmentRecommender({ userId }) {
           {result.profile && (
             <p>
               For <strong>{result.profile.fullName}</strong>
-              {result.profile.state && <> in <strong>{result.profile.state}</strong></>}
+              {result.profile.state && (
+                <>
+                  {" "}
+                  in <strong>{result.profile.state}</strong>
+                </>
+              )}
             </p>
           )}
 
           <p>
-            Monthly: <strong>${result.input.monthlyAmount}</strong> ·
-            Horizon: <strong>{result.input.horizonYears} years</strong> ·
-            Risk: <strong>{result.input.riskProfile}</strong>
+            Monthly: <strong>${result.input.monthlyAmount}</strong> · Horizon:{" "}
+            <strong>{result.input.horizonYears} years</strong> · Risk: <strong>{result.input.riskProfile}</strong>
           </p>
 
           <ul className="investment-list">
@@ -136,8 +126,7 @@ export default function InvestmentRecommender({ userId }) {
           </ul>
 
           <p className="tax-note">
-            Estimated total contributions over {result.input.horizonYears} years:
-            {" "}
+            Estimated total contributions over {result.input.horizonYears} years:{" "}
             <strong>${result.summary.totalContributions.toFixed(2)}</strong>
             <br />
             {result.summary.note}

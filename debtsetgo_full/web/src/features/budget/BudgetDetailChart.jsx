@@ -9,8 +9,14 @@ import { useMemo, useState } from "react";
 import { LineChart, Line, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { MONTH_AXIS_ID, monthBandAxes, withBandX } from "../../shared/monthAxes";
 import {
-  budgetsForMonth, spentByCategory, colorFor, daysIn, monthOf, txnDay,
-  UNBUDGETED_COLOR, UNBUDGETED_LABEL,
+  budgetsForMonth,
+  spentByCategory,
+  colorFor,
+  daysIn,
+  monthOf,
+  txnDay,
+  UNBUDGETED_COLOR,
+  UNBUDGETED_LABEL,
 } from "../../shared/budget";
 
 const RANGES = [
@@ -25,7 +31,16 @@ const BUDGET_DASH = "7 5";
 function LineSample({ color, dashed }) {
   return (
     <svg width="30" height="10" aria-hidden="true" className="shrink-0">
-      <line x1="1" y1="5" x2="29" y2="5" stroke={color} strokeWidth="3" strokeDasharray={dashed ? BUDGET_DASH : undefined} strokeLinecap="butt" />
+      <line
+        x1="1"
+        y1="5"
+        x2="29"
+        y2="5"
+        stroke={color}
+        strokeWidth="3"
+        strokeDasharray={dashed ? BUDGET_DASH : undefined}
+        strokeLinecap="butt"
+      />
     </svg>
   );
 }
@@ -42,15 +57,30 @@ function ChartLegend({ categories, allCategories, showUnbudgeted }) {
       {categories.map((c) => {
         const color = colorFor(c, allCategories.indexOf(c));
         return [
-          <span key={`${c}-name`} className="truncate font-medium text-slate-800">{c}</span>,
-          <span key={`${c}-actual`} className={cell}><LineSample color={color} />actual</span>,
-          <span key={`${c}-budget`} className={cell}><LineSample color={color} dashed />budget</span>,
+          <span key={`${c}-name`} className="truncate font-medium text-slate-800">
+            {c}
+          </span>,
+          <span key={`${c}-actual`} className={cell}>
+            <LineSample color={color} />
+            actual
+          </span>,
+          <span key={`${c}-budget`} className={cell}>
+            <LineSample color={color} dashed />
+            budget
+          </span>,
         ];
       })}
       {showUnbudgeted && [
-        <span key="nb-name" className="truncate font-medium text-slate-800">No budget</span>,
-        <span key="nb-actual" className={cell}><LineSample color={UNBUDGETED_COLOR} />actual</span>,
-        <span key="nb-note" className="text-xs text-slate-500">categories without a budget</span>,
+        <span key="nb-name" className="truncate font-medium text-slate-800">
+          No budget
+        </span>,
+        <span key="nb-actual" className={cell}>
+          <LineSample color={UNBUDGETED_COLOR} />
+          actual
+        </span>,
+        <span key="nb-note" className="text-xs text-slate-500">
+          categories without a budget
+        </span>,
       ]}
     </div>
   );
@@ -115,7 +145,15 @@ function oneMonthRows(transactions, history, month, categories) {
 //   month: "The solid line is the running total through the month; once it crosses the dashed budget line, the budget is used up.",
 // };
 
-export default function BudgetDetailChart({ transactions, budgetHistory, months, focus, onFocus, onEditBudgets, onBack }) {
+export default function BudgetDetailChart({
+  transactions,
+  budgetHistory,
+  months,
+  focus,
+  onFocus,
+  onEditBudgets,
+  onBack,
+}) {
   const [range, setRange] = useState("month");
   const [month, setMonth] = useState(months[months.length - 1]);
 
@@ -172,7 +210,12 @@ export default function BudgetDetailChart({ transactions, budgetHistory, months,
 
       <div className="grid grid-cols-2 gap-2 mb-3">
         {RANGES.map((r) => (
-          <button key={r.id} onClick={() => setRange(r.id)} className={tab(range === r.id)} aria-pressed={range === r.id}>
+          <button
+            key={r.id}
+            onClick={() => setRange(r.id)}
+            className={tab(range === r.id)}
+            aria-pressed={range === r.id}
+          >
             {r.label}
           </button>
         ))}
@@ -186,7 +229,9 @@ export default function BudgetDetailChart({ transactions, budgetHistory, months,
           title={range !== "month" ? "Pick a month in the One month view" : undefined}
         >
           {[...months].reverse().map((m) => (
-            <option key={m} value={m}>{monthName(m)}</option>
+            <option key={m} value={m}>
+              {monthName(m)}
+            </option>
           ))}
         </select>
         <select
@@ -197,7 +242,9 @@ export default function BudgetDetailChart({ transactions, budgetHistory, months,
         >
           <option value="">All categories</option>
           {allCategories.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
       </div>
@@ -223,16 +270,41 @@ export default function BudgetDetailChart({ transactions, budgetHistory, months,
             {categories.flatMap((c) => {
               const color = colorFor(c, allCategories.indexOf(c));
               return [
-                <Line key={c} xAxisId={MONTH_AXIS_ID} type="linear" dataKey={c} name={`${c} (actual)`}
-                  stroke={color} strokeWidth={2.5} dot={dense ? false : { r: 3 }} isAnimationActive={false} />,
-                <Line key={`${c} budget`} xAxisId={MONTH_AXIS_ID} type="linear" dataKey={`${c} budget`}
-                  name={`${c} (budget)`} stroke={color} strokeWidth={2} strokeDasharray={BUDGET_DASH} dot={false}
-                  isAnimationActive={false} />,
+                <Line
+                  key={c}
+                  xAxisId={MONTH_AXIS_ID}
+                  type="linear"
+                  dataKey={c}
+                  name={`${c} (actual)`}
+                  stroke={color}
+                  strokeWidth={2.5}
+                  dot={dense ? false : { r: 3 }}
+                  isAnimationActive={false}
+                />,
+                <Line
+                  key={`${c} budget`}
+                  xAxisId={MONTH_AXIS_ID}
+                  type="linear"
+                  dataKey={`${c} budget`}
+                  name={`${c} (budget)`}
+                  stroke={color}
+                  strokeWidth={2}
+                  strokeDasharray={BUDGET_DASH}
+                  dot={false}
+                  isAnimationActive={false}
+                />,
               ];
             })}
             {showUnbudgeted && (
-              <Line xAxisId={MONTH_AXIS_ID} type="linear" dataKey={UNBUDGETED_LABEL} stroke={UNBUDGETED_COLOR}
-                strokeWidth={2.5} dot={dense ? false : { r: 3 }} isAnimationActive={false} />
+              <Line
+                xAxisId={MONTH_AXIS_ID}
+                type="linear"
+                dataKey={UNBUDGETED_LABEL}
+                stroke={UNBUDGETED_COLOR}
+                strokeWidth={2.5}
+                dot={dense ? false : { r: 3 }}
+                isAnimationActive={false}
+              />
             )}
           </LineChart>
         </ResponsiveContainer>
@@ -242,9 +314,7 @@ export default function BudgetDetailChart({ transactions, budgetHistory, months,
       ) : (
         <div className="py-10 text-center text-slate-500">
           <p className="mb-2">
-            {focus
-              ? `${focus} has no budget in this period.`
-              : "You haven't set any budgets for this period yet."}
+            {focus ? `${focus} has no budget in this period.` : "You haven't set any budgets for this period yet."}
           </p>
           <button
             onClick={onEditBudgets}

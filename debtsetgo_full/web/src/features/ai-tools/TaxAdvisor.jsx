@@ -58,10 +58,7 @@ export default function TaxAdvisor({ userId }) {
 
         <label>
           Filing Status
-          <select
-            value={filingStatus}
-            onChange={(e) => setFilingStatus(e.target.value)}
-          >
+          <select value={filingStatus} onChange={(e) => setFilingStatus(e.target.value)}>
             <option value="Single">Single</option>
             <option value="Married">Married</option>
             <option value="HeadOfHousehold">Head of Household</option>
@@ -70,19 +67,10 @@ export default function TaxAdvisor({ userId }) {
 
         <label>
           Estimated State Tax Withheld (this year)
-          <input
-            type="number"
-            placeholder="e.g., 800"
-            value={withheld}
-            onChange={(e) => setWithheld(e.target.value)}
-          />
+          <input type="number" placeholder="e.g., 800" value={withheld} onChange={(e) => setWithheld(e.target.value)} />
         </label>
 
-        <button
-          className="primary-btn"
-          disabled={loading}
-          onClick={handleEstimate}
-        >
+        <button className="primary-btn" disabled={loading} onClick={handleEstimate}>
           {loading ? "Estimating..." : "Estimate State Tax"}
         </button>
 
@@ -96,18 +84,14 @@ export default function TaxAdvisor({ userId }) {
             <strong>Annual Income:</strong> ${result.annualIncome.toFixed(2)}
           </p>
           <p>
-            <strong>Estimated State Tax:</strong> $
-            {result.stateTax.toFixed(2)} ({result.effectiveRate}%)
+            <strong>Estimated State Tax:</strong> ${result.stateTax.toFixed(2)} ({result.effectiveRate}%)
           </p>
           <p>
-            <strong>Estimated Withheld:</strong> $
-            {result.withheld.toFixed(2)}
+            <strong>Estimated Withheld:</strong> ${result.withheld.toFixed(2)}
           </p>
           <p>
             <strong>Estimated Refund / Amount Due:</strong>{" "}
-            <span style={{ color: result.refund >= 0 ? "green" : "red" }}>
-              ${result.refund.toFixed(2)}
-            </span>
+            <span style={{ color: result.refund >= 0 ? "green" : "red" }}>${result.refund.toFixed(2)}</span>
           </p>
           <p className="tax-note">
             * Positive value means you may receive a refund. Negative value means you may owe additional tax.

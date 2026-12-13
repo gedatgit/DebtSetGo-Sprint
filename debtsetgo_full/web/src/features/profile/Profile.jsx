@@ -73,14 +73,9 @@ export default function Profile({ userId, setUserName }) {
 
       {/* 按钮区域：左边返回首页，右边编辑资料 */}
       <div className="profile-actions">
-        <button onClick={() => navigate("/app")}>
-          Back to Home
-        </button>
+        <button onClick={() => navigate("/app")}>Back to Home</button>
 
-        <button
-          className="primary-btn"
-          onClick={() => navigate("/profile/edit")}
-        >
+        <button className="primary-btn" onClick={() => navigate("/profile/edit")}>
           Edit Profile
         </button>
       </div>

@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build"
+    "build": "vite build",
+    "format": "prettier --write --ignore-path ../.prettierignore \"src/**/*.{js,jsx,css}\" \"*.{js,cjs}\"",
+    "format:check": "prettier --check --ignore-path ../.prettierignore \"src/**/*.{js,jsx,css}\" \"*.{js,cjs}\""
   },
   "dependencies": {
     "axios": "^1.7.7",
@@ -19,6 +21,7 @@
     "autoprefixer": "^10.4.22",
     "lucide-react": "^0.554.0",
     "postcss": "^8.5.6",
+    "prettier": "3.10.2",
     "tailwindcss": "^3.4.18",
     "vite": "^5.4.8"
   }

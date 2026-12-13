@@ -42,17 +42,15 @@ router.post(
   asyncHandler(async (req, res) => {
     const userId = req.userId;
     const init = number(req.body.initialAmount, "initialAmount", { min: 0, max: 1e9, required: false }) ?? 0;
-    const monthly = number(req.body.monthlyContribution, "monthlyContribution", { min: 0, max: 1e7, required: false }) ?? 0;
+    const monthly =
+      number(req.body.monthlyContribution, "monthlyContribution", { min: 0, max: 1e7, required: false }) ?? 0;
     // Capped so the month-by-month loop stays cheap
     const yrs = number(req.body.years, "years", { min: 1, max: 60, integer: true, required: false }) ?? 3;
     const savingsRate = number(req.body.savingsRate, "savingsRate", { min: 0, max: 1, required: false }) ?? undefined;
     const investRate = number(req.body.investRate, "investRate", { min: 0, max: 1, required: false }) ?? undefined;
 
     // 存钱利率：如果前端没传或 NaN，则用默认 2%
-    const saveRate =
-      typeof savingsRate === "number" && !Number.isNaN(savingsRate)
-        ? savingsRate
-        : 0.02; // 2%
+    const saveRate = typeof savingsRate === "number" && !Number.isNaN(savingsRate) ? savingsRate : 0.02; // 2%
 
     // 投资利率区间：
     // - 如果前端没传 investRate，则使用 [0%, 20%]
@@ -112,7 +110,7 @@ router.post(
         initialAmount: init,
         monthlyContribution: monthly,
         years: yrs,
-        savingsRate: saveRate,      // 小数
+        savingsRate: saveRate, // 小数
         investMinRate: investMinRate,
         investMaxRate: investMaxRate,
       },

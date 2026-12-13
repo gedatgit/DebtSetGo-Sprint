@@ -53,12 +53,15 @@ const answers = (over = {}) => ({ hasCard: true, paysOnTime: "always", utilizati
 
 test("buildContext: full months, partial month, averages and top category", () => {
   const ctx = overspender();
-  assert.deepEqual(ctx.spending.months.map((m) => [m.month, m.partial, m.total]), [
-    ["2026-12", true, 200],
-    ["2026-11", false, 2000],
-    ["2026-10", false, 1900],
-    ["2026-09", false, 1600],
-  ]);
+  assert.deepEqual(
+    ctx.spending.months.map((m) => [m.month, m.partial, m.total]),
+    [
+      ["2026-12", true, 200],
+      ["2026-11", false, 2000],
+      ["2026-10", false, 1900],
+      ["2026-09", false, 1600],
+    ]
+  );
   assert.equal(ctx.spending.avgMonthly, 1830); // (2000+1900+1600)/3 = 1833 → 1830
   assert.equal(ctx.leftoverMonthly, -30);
   // Rent is bigger, but it's a fixed bill, so the place to cut is Food.
@@ -78,7 +81,9 @@ test("buildContext: no data at all", () => {
 // ---- signals ----
 
 test("signals: late payments come first, then overspending and high usage", () => {
-  const ids = coach.buildSignals(answers({ paysOnTime: "sometimes", utilization: "high" }), overspender()).map((s) => s.id);
+  const ids = coach
+    .buildSignals(answers({ paysOnTime: "sometimes", utilization: "high" }), overspender())
+    .map((s) => s.id);
   assert.deepEqual(ids.slice(0, 3), ["late_sometimes", "overspending", "util_high"]);
 });
 
@@ -111,7 +116,10 @@ test("charts: one per priority signal, improved path ends higher", () => {
   const a = answers({ paysOnTime: "sometimes", utilization: "high", numCards: "many" });
   const signals = coach.buildSignals(a, overspender());
   const charts = coach.buildCharts(a, signals, overspender());
-  assert.deepEqual(charts.map((c) => c.signalId), ["late_sometimes", "overspending", "util_high", coach.ALL_CHANGES]);
+  assert.deepEqual(
+    charts.map((c) => c.signalId),
+    ["late_sometimes", "overspending", "util_high", coach.ALL_CHANGES]
+  );
   for (const c of charts) {
     assert.equal(c.points.length, 13);
     assert.ok(c.gain > 0, `${c.signalId} should improve`);
@@ -123,7 +131,10 @@ test("charts: one per priority signal, improved path ends higher", () => {
 test("charts: no overspending chart without a card, starter-card chart instead", () => {
   const a = readCreditAnswers({ hasCard: false, paysOnTime: "always", utilization: "low", numCards: "none" });
   const charts = coach.buildCharts(a, coach.buildSignals(a, overspender()), overspender());
-  assert.deepEqual(charts.map((c) => c.signalId), ["no_card"]);
+  assert.deepEqual(
+    charts.map((c) => c.signalId),
+    ["no_card"]
+  );
 });
 
 // ---- answer checks ----
@@ -152,7 +163,10 @@ test("buildInput sends a shortfall as a positive number, never a negative one", 
   assert.equal(input.money.leftOverEachMonth, null);
   assert.equal(/[:[,]-\d/.test(JSON.stringify(input)), false, "no negative values");
   // The user's own spending and income are sent month by month and by category.
-  assert.deepEqual(input.spendingByMonth.map((m) => m.month), ["2026-09", "2026-10", "2026-11"]);
+  assert.deepEqual(
+    input.spendingByMonth.map((m) => m.month),
+    ["2026-09", "2026-10", "2026-11"]
+  );
   assert.deepEqual(input.spendingByCategory[0], { name: "Rent", avgMonthly: 1100, kind: "bill" });
 });
 
@@ -197,10 +211,13 @@ test("finalize fills a skipped priority and caption from code, in severity order
   a.priorities = [a.priorities[1]]; // only overspending
   a.charts = [];
   const out = coach.finalize(coach.validateAnswer(a, input), parts);
-  assert.deepEqual(out.priorities.map((p) => [p.signalId, p.byAI]), [
-    ["late_sometimes", false],
-    ["overspending", true],
-  ]);
+  assert.deepEqual(
+    out.priorities.map((p) => [p.signalId, p.byAI]),
+    [
+      ["late_sometimes", false],
+      ["overspending", true],
+    ]
+  );
   assert.equal(out.charts.length, parts.charts.length);
   assert.ok(out.charts.every((c) => c.caption));
 });
@@ -213,7 +230,10 @@ test("creditCoach returns the AI answer when the AI succeeds", async () => {
     sent = user;
     return { ok: true, provider: "fake", data: validate(good()) };
   };
-  const res = await creditCoach(1, answers({ paysOnTime: "sometimes" }), { loadContext: async () => overspender(), ask });
+  const res = await creditCoach(1, answers({ paysOnTime: "sometimes" }), {
+    loadContext: async () => overspender(),
+    ask,
+  });
   assert.equal(res.source, "ai");
   assert.equal(res.provider, "fake");
   assert.equal(res.priorities[0].signalId, "late_sometimes");
@@ -260,7 +280,10 @@ test("spendingTips: overspender gets the shortfall and top category, saver gets 
   const sctx = saver();
   const stips = coach.spendingTips(coach.buildSignals(answers(), sctx), sctx).map((t) => t.text);
   assert.ok(stips.some((t) => /left over each month/.test(t)));
-  assert.equal(stips.some((t) => /more than your income/.test(t)), false);
+  assert.equal(
+    stips.some((t) => /more than your income/.test(t)),
+    false
+  );
 });
 
 test("buildCreditPlan: tips follow the answers", () => {
@@ -270,7 +293,12 @@ test("buildCreditPlan: tips follow the answers", () => {
   const late = buildCreditPlan(answers({ paysOnTime: "sometimes", utilization: "high" })).tips.join(" ");
   assert.match(late, /at least the minimum payment/);
   assert.match(late, /full statement balance/);
-  const noCard = buildCreditPlan({ hasCard: false, paysOnTime: "always", utilization: "unknown", numCards: "none" }).tips.join(" ");
+  const noCard = buildCreditPlan({
+    hasCard: false,
+    paysOnTime: "always",
+    utilization: "unknown",
+    numCards: "none",
+  }).tips.join(" ");
   assert.doesNotMatch(noCard, /minimum payment|statement balance/);
 });
 
@@ -278,10 +306,20 @@ test("validateAnswer sends back reminders about problems the user doesn't have",
   const ctx = overspender();
   const signals = coach.buildSignals(answers(), ctx);
   const input = coach.buildInput(answers(), signals, coach.buildCharts(answers(), signals, ctx), ctx, []);
-  const base = { summary: "You spend more than you earn each month, so cutting back is the first step.", priorities: [], charts: [] };
+  const base = {
+    summary: "You spend more than you earn each month, so cutting back is the first step.",
+    priorities: [],
+    charts: [],
+  };
   const withReminder = (text) => ({ ...base, reminders: [{ text, frequency: "monthly" }] });
-  assert.throws(() => coach.validateAnswer(withReminder("Pay the full balance early to avoid late fees."), input), /always pays on time/);
-  assert.throws(() => coach.validateAnswer(withReminder("Keep your utilization low."), input), /utilization is already low/);
+  assert.throws(
+    () => coach.validateAnswer(withReminder("Pay the full balance early to avoid late fees."), input),
+    /always pays on time/
+  );
+  assert.throws(
+    () => coach.validateAnswer(withReminder("Keep your utilization low."), input),
+    /utilization is already low/
+  );
   assert.doesNotThrow(() => coach.validateAnswer(withReminder("Track your spending against your budget."), input));
   // The same late-payment reminder is fine for someone who sometimes pays late.
   const late = answers({ paysOnTime: "sometimes" });
@@ -295,10 +333,30 @@ test("creditCoach reports each model it tries and puts spending tips first", asy
   const ask = async ({ onAttempt, validate }) => {
     onAttempt({ provider: "ollama", model: "qwen", index: 0, previous: null });
     onAttempt({ provider: "ollama", model: "llama", index: 1, previous: "qwen" });
-    return { ok: true, provider: "ollama", model: "llama", data: validate({ summary: "You spend more than you earn each month, so start there.", priorities: [], reminders: [], charts: [] }) };
+    return {
+      ok: true,
+      provider: "ollama",
+      model: "llama",
+      data: validate({
+        summary: "You spend more than you earn each month, so start there.",
+        priorities: [],
+        reminders: [],
+        charts: [],
+      }),
+    };
   };
-  const res = await creditCoach(1, answers(), { loadContext: async () => overspender(), ask, onProgress: (e) => events.push(e) });
-  assert.deepEqual(events.map((e) => [e.model, e.fallback]), [["qwen", false], ["llama", true]]);
+  const res = await creditCoach(1, answers(), {
+    loadContext: async () => overspender(),
+    ask,
+    onProgress: (e) => events.push(e),
+  });
+  assert.deepEqual(
+    events.map((e) => [e.model, e.fallback]),
+    [
+      ["qwen", false],
+      ["llama", true],
+    ]
+  );
   assert.equal(res.model, "llama");
   assert.match(res.tips[0].text, /more than your income/);
   assert.equal(res.tips[0].critical, true);
@@ -322,8 +380,15 @@ test("charts: with two or more fixes, a last 'all changes' chart beats every sin
   assert.equal(all.now, charts[0].now);
   for (const c of charts.slice(0, -1)) assert.ok(all.improvedEnd >= c.improvedEnd, `${c.signalId}`);
   // Only one fix: no combined chart (it would be the same as that one).
-  const one = coach.buildCharts(answers({ paysOnTime: "sometimes" }), coach.buildSignals(answers({ paysOnTime: "sometimes" }), saver()), saver());
-  assert.equal(one.some((c) => c.signalId === coach.ALL_CHANGES), false);
+  const one = coach.buildCharts(
+    answers({ paysOnTime: "sometimes" }),
+    coach.buildSignals(answers({ paysOnTime: "sometimes" }), saver()),
+    saver()
+  );
+  assert.equal(
+    one.some((c) => c.signalId === coach.ALL_CHANGES),
+    false
+  );
 });
 
 test("finalize keeps the 'all changes' chart last and captions it", () => {
@@ -332,7 +397,12 @@ test("finalize keeps the 'all changes' chart last and captions it", () => {
   const signals = coach.buildSignals(a, ctx);
   const charts = coach.buildCharts(a, signals, ctx);
   const out = coach.finalize(
-    { summary: "x".repeat(30), priorities: [], reminders: [], charts: [{ signalId: coach.ALL_CHANGES, caption: "All together." }] },
+    {
+      summary: "x".repeat(30),
+      priorities: [],
+      reminders: [],
+      charts: [{ signalId: coach.ALL_CHANGES, caption: "All together." }],
+    },
     { signals, charts, ctx, rulePlan: buildCreditPlan(a) }
   );
   assert.equal(out.charts.at(-1).signalId, coach.ALL_CHANGES);
@@ -345,8 +415,14 @@ test("only one tip per serious problem is critical", async () => {
     "Set up automatic payments for at least the minimum amount to avoid late fees.",
     "Your credit utilization seems high. Aim to use less than 30% of your total limit.",
   ]);
-  assert.equal(buildCreditPlan({ hasCard: true, paysOnTime: "rarely", utilization: "low", numCards: "one" }).critical.length, 1);
-  assert.equal(buildCreditPlan({ hasCard: true, paysOnTime: "always", utilization: "low", numCards: "one" }).critical.length, 0);
+  assert.equal(
+    buildCreditPlan({ hasCard: true, paysOnTime: "rarely", utilization: "low", numCards: "one" }).critical.length,
+    1
+  );
+  assert.equal(
+    buildCreditPlan({ hasCard: true, paysOnTime: "always", utilization: "low", numCards: "one" }).critical.length,
+    0
+  );
 });
 
 // ---- tool buttons on priorities (ai/tools/appTools.js) ----
@@ -354,7 +430,10 @@ test("only one tip per serious problem is critical", async () => {
 test("tools: the AI gets the tool list; its picks are checked and become buttons", async () => {
   const { APP_TOOLS } = await import("../ai/tools/appTools.js");
   const { input, parts } = setup();
-  assert.deepEqual(input.tools.map((t) => t.id), APP_TOOLS.map((t) => t.id));
+  assert.deepEqual(
+    input.tools.map((t) => t.id),
+    APP_TOOLS.map((t) => t.id)
+  );
   assert.equal("path" in input.tools[0], false, "the AI doesn't need paths");
 
   const a = good();

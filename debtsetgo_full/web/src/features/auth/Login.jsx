@@ -13,7 +13,7 @@ export default function Login({ setUserId, setUserName }) {
 
   const navigate = useNavigate();
 
-const handleLogin = async (e) => {
+  const handleLogin = async (e) => {
     e?.preventDefault();
     setError("");
     setLoading(true);
@@ -69,14 +69,12 @@ const handleLogin = async (e) => {
         <h1 className="text-2xl font-semibold text-slate-800 text-center">Sign in</h1>
         <form onSubmit={handleLogin} className="space-y-3">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
-              {error}
-            </div>
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>
           )}
           <div>
-            <input 
-              className="w-full border rounded-xl px-3 py-2" 
-              placeholder="Email / Phone Number" 
+            <input
+              className="w-full border rounded-xl px-3 py-2"
+              placeholder="Email / Phone Number"
               value={emailOrPhone}
               onChange={(e) => setEmailOrPhone(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -84,24 +82,29 @@ const handleLogin = async (e) => {
             />
           </div>
           <div>
-            <input 
-              type="password" 
-              className="w-full border rounded-xl px-3 py-2" 
-              placeholder="Password" 
+            <input
+              type="password"
+              className="w-full border rounded-xl px-3 py-2"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={loading}
             />
           </div>
-          <button 
-            disabled={loading} 
+          <button
+            disabled={loading}
             className="w-full bg-blue-600 text-white rounded-xl py-2 disabled:opacity-50 hover:bg-blue-700 transition-colors"
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
-        <p className="text-center text-sm">No account? <Link to="/register" className="text-blue-600 hover:underline">Create one</Link></p>
+        <p className="text-center text-sm">
+          No account?{" "}
+          <Link to="/register" className="text-blue-600 hover:underline">
+            Create one
+          </Link>
+        </p>
       </div>
     </div>
   );

@@ -1,12 +1,6 @@
 // All page routes (react-router). Logged out: landing, login, register. Logged in: every page, inside the shared layout (Navbar).
 import { useState, useEffect, useCallback } from "react";
-import {
-  Routes,
-  Route,
-  Navigate,
-  Outlet,
-  useNavigate,
-} from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { getToken, clearSession } from "./api";
 import Login from "./features/auth/Login";
 import Register from "./features/auth/Register";
@@ -57,8 +51,8 @@ function CreditCoachPage() {
     <>
       <h2>AI Credit Coach</h2>
       <p>
-        This page will provide personalized credit-building tips, alerts, and
-        reminders based on your spending and payment history.
+        This page will provide personalized credit-building tips, alerts, and reminders based on your spending and
+        payment history.
       </p>
     </>
   );
@@ -69,8 +63,8 @@ function TaxAdvisorPage() {
     <>
       <h2>State-Wise Tax Advisor</h2>
       <p>
-        Here you will be able to view state-specific tax rules and get estimated
-        tax refunds based on your profile and location.
+        Here you will be able to view state-specific tax rules and get estimated tax refunds based on your profile and
+        location.
       </p>
     </>
   );
@@ -80,10 +74,7 @@ function InvestmentsPage() {
   return (
     <>
       <h2>Investment Recommender</h2>
-      <p>
-        This page will suggest safe, student-friendly investment options
-        tailored to your goals and risk level.
-      </p>
+      <p>This page will suggest safe, student-friendly investment options tailored to your goals and risk level.</p>
     </>
   );
 }
@@ -92,10 +83,7 @@ function WhatIfPage() {
   return (
     <>
       <h2>What-If Simulator</h2>
-      <p>
-        Simulate different scenarios such as saving vs. investing, or paying
-        down debt vs. saving cash.
-      </p>
+      <p>Simulate different scenarios such as saving vs. investing, or paying down debt vs. saving cash.</p>
     </>
   );
 }
@@ -104,10 +92,7 @@ function AiMistakesPage() {
   return (
     <>
       <h2>AI Mistake-Learner</h2>
-      <p>
-        This page will analyze your behavior over time and help you avoid
-        repeating costly financial mistakes.
-      </p>
+      <p>This page will analyze your behavior over time and help you avoid repeating costly financial mistakes.</p>
     </>
   );
 }
@@ -116,10 +101,7 @@ function LibraryPage() {
   return (
     <>
       <h2>Educational Library</h2>
-      <p>
-        Browse beginner-friendly guides on credit, taxes, saving, investing, and
-        more.
-      </p>
+      <p>Browse beginner-friendly guides on credit, taxes, saving, investing, and more.</p>
     </>
   );
 }
@@ -128,10 +110,7 @@ function ForumPage() {
   return (
     <>
       <h2>Peer Forum &amp; Admin Dashboard</h2>
-      <p>
-        This page will host Q&amp;A threads, peer support, and admin moderation
-        tools.
-      </p>
+      <p>This page will host Q&amp;A threads, peer support, and admin moderation tools.</p>
     </>
   );
 }
@@ -141,10 +120,7 @@ function SmartPaymentsPage() {
     <>
       <h2>Smart Payment Suggestions</h2>
       <DemoNotice variant="work">Placeholder page: this feature has not been built yet.</DemoNotice>
-      <p>
-        Get recommendations for which card to use and when to pay to optimize
-        rewards and credit health.
-      </p>
+      <p>Get recommendations for which card to use and when to pay to optimize rewards and credit health.</p>
     </>
   );
 }
@@ -155,12 +131,8 @@ export default function App() {
   // before tokens were used have only userId, so they are treated as logged out.
   const hasSession = () => Boolean(getToken() && localStorage.getItem("userId"));
 
-  const [userId, setUserId] = useState(() =>
-    hasSession() ? localStorage.getItem("userId") : null
-  );
-  const [userName, setUserName] = useState(() =>
-    hasSession() ? localStorage.getItem("userName") : null
-  );
+  const [userId, setUserId] = useState(() => (hasSession() ? localStorage.getItem("userId") : null));
+  const [userName, setUserName] = useState(() => (hasSession() ? localStorage.getItem("userName") : null));
   const navigate = useNavigate();
 
   const handleLogout = useCallback(() => {
@@ -197,10 +169,7 @@ export default function App() {
     return (
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route
-          path="/login"
-          element={<Login setUserId={setUserId} setUserName={setUserName} />}
-        />
+        <Route path="/login" element={<Login setUserId={setUserId} setUserName={setUserName} />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

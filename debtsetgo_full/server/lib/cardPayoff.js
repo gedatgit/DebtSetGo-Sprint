@@ -97,7 +97,8 @@ export function cardPayoffPlan({ balance, apr, payment, newCharges = 0, creditLi
     coversInterest: payment > (balance * apr) / 12 + newCharges,
     yours,
     minimumOnly,
-    interestSaved: yours.paidOff && minimumOnly.paidOff ? round2(minimumOnly.totalInterest - yours.totalInterest) : null,
+    interestSaved:
+      yours.paidOff && minimumOnly.paidOff ? round2(minimumOnly.totalInterest - yours.totalInterest) : null,
     payoffIn: [12, 24, 36].map((months) => ({ months, payment: paymentToPayOffIn(balance, apr, months, newCharges) })),
   };
 }

@@ -129,11 +129,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
               </option>
             ))}
           </select>
-          <button
-            type="submit"
-            disabled={savingExpense}
-            className={`${buttonClass} bg-blue-600 hover:bg-blue-700`}
-          >
+          <button type="submit" disabled={savingExpense} className={`${buttonClass} bg-blue-600 hover:bg-blue-700`}>
             {savingExpense ? "Adding..." : "Add"}
           </button>
         </div>
@@ -172,11 +168,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
             aria-label="Monthly income"
             className={`${inputClass} sm:col-span-2`}
           />
-          <button
-            type="submit"
-            disabled={savingIncome}
-            className={`${buttonClass} bg-green-600 hover:bg-green-700`}
-          >
+          <button type="submit" disabled={savingIncome} className={`${buttonClass} bg-green-600 hover:bg-green-700`}>
             {savingIncome ? "Saving..." : "Save"}
           </button>
         </div>

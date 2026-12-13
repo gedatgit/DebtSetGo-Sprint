@@ -24,7 +24,9 @@ export function createApp() {
 
   // CORS is only needed when the frontend is served from another origin.
   // In Docker, nginx serves the frontend and proxies /api, so it is same-origin.
-  const corsOrigins = process.env.CORS_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean);
+  const corsOrigins = process.env.CORS_ORIGINS?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   app.use(cors(corsOrigins?.length ? { origin: corsOrigins } : undefined));
   app.use(express.json({ limit: "100kb" }));
 

@@ -134,8 +134,20 @@ test("a user cannot read another user's membership", async () => {
 // ---- Validation and error handling (issue #14) ----
 
 const invalidRequests = [
-  ["register with bad email", "POST", "/auth/register", { email: "nope", fullName: "A", password: "longenough" }, false],
-  ["register with short password", "POST", "/auth/register", { email: "a@b.co", fullName: "A", password: "short" }, false],
+  [
+    "register with bad email",
+    "POST",
+    "/auth/register",
+    { email: "nope", fullName: "A", password: "longenough" },
+    false,
+  ],
+  [
+    "register with short password",
+    "POST",
+    "/auth/register",
+    { email: "a@b.co", fullName: "A", password: "short" },
+    false,
+  ],
   ["register without name", "POST", "/auth/register", { email: "a@b.co", password: "longenough" }, false],
   ["login without password", "POST", "/auth/login", { email: "a@b.co" }, false],
   ["expense with negative amount", "POST", "/budget/expense", { amount: -5, category: "Food" }, true],
@@ -156,7 +168,13 @@ const invalidRequests = [
   ["profile update with bad email", "PUT", "/profile/1", { fullName: "A", email: "bad" }, true],
   ["profile update with bad age", "PUT", "/profile/1", { fullName: "A", email: "a@b.co", age: 500 }, true],
   ["credit coach with unknown option", "POST", "/credit/coach", { paysOnTime: "never" }, true],
-  ["AI credit coach with unknown option", "POST", "/ai/credit-coach", { hasCard: true, paysOnTime: "never", utilization: "low", numCards: "one" }, true],
+  [
+    "AI credit coach with unknown option",
+    "POST",
+    "/ai/credit-coach",
+    { hasCard: true, paysOnTime: "never", utilization: "low", numCards: "one" },
+    true,
+  ],
   ["investments without risk profile", "POST", "/investments/recommend", {}, true],
   ["tax with negative income", "POST", "/tax/estimate", { annualIncome: -1 }, true],
   ["what-if with 1000 years", "POST", "/whatif/compare", { years: 1000 }, true],

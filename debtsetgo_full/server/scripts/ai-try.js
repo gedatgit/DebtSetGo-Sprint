@@ -28,7 +28,8 @@ const data = {
 
 // A small version of the checks the real Credit Coach will have.
 function validate(answer) {
-  if (typeof answer.summary !== "string" || answer.summary.length < 20) throw new Error("summary must be 1-2 sentences");
+  if (typeof answer.summary !== "string" || answer.summary.length < 20)
+    throw new Error("summary must be 1-2 sentences");
   if (!Array.isArray(answer.priorities)) throw new Error("priorities must be a list");
   const sent = data.signals.map((s) => s.id);
   for (const p of answer.priorities) {
@@ -40,11 +41,20 @@ function validate(answer) {
 }
 
 const fallback = [
-  { name: "ollama", baseURL: "http://localhost:11434/v1", apiKey: "ollama", model: "qwen2.5:3b", jsonMode: true, timeoutMs: 25_000 },
+  {
+    name: "ollama",
+    baseURL: "http://localhost:11434/v1",
+    apiKey: "ollama",
+    model: "qwen2.5:3b",
+    jsonMode: true,
+    timeoutMs: 25_000,
+  },
 ];
 const configured = loadProviders();
 const providers = configured.length ? configured : fallback;
-console.log(`Providers: ${providers.map((p) => `${p.name} (${p.model})`).join(", ")}${configured.length ? "" : "  [default: AI_PROVIDERS not set]"}\n`);
+console.log(
+  `Providers: ${providers.map((p) => `${p.name} (${p.model})`).join(", ")}${configured.length ? "" : "  [default: AI_PROVIDERS not set]"}\n`
+);
 
 const result = await askAI({ system, user: data, validate, tool: "ai-try", providers });
 console.log("\nResult:");

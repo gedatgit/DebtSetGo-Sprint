@@ -23,8 +23,7 @@ const INVESTMENT_OPTIONS = [
     riskLevel: "Low",
     minHorizonYears: 1,
     suitableForStudents: true,
-    description:
-      "A fixed-term deposit with slightly higher returns. Good if you won't need the money for 1–3 years.",
+    description: "A fixed-term deposit with slightly higher returns. Good if you won't need the money for 1–3 years.",
   },
   {
     id: 3,
@@ -32,8 +31,7 @@ const INVESTMENT_OPTIONS = [
     riskLevel: "Medium",
     minHorizonYears: 3,
     suitableForStudents: true,
-    description:
-      "A diversified ETF that tracks the overall stock market. Suitable for long-term investing (3+ years).",
+    description: "A diversified ETF that tracks the overall stock market. Suitable for long-term investing (3+ years).",
   },
   {
     id: 4,
@@ -41,8 +39,7 @@ const INVESTMENT_OPTIONS = [
     riskLevel: "Medium",
     minHorizonYears: 3,
     suitableForStudents: true,
-    description:
-      "A mix of stocks and bonds, designed to balance growth and stability for 3–5+ year horizons.",
+    description: "A mix of stocks and bonds, designed to balance growth and stability for 3–5+ year horizons.",
   },
   {
     id: 5,
@@ -50,8 +47,7 @@ const INVESTMENT_OPTIONS = [
     riskLevel: "Varies",
     minHorizonYears: 3,
     suitableForStudents: true,
-    description:
-      "An automated portfolio that adjusts based on your risk profile and timeline. Good for beginners.",
+    description: "An automated portfolio that adjusts based on your risk profile and timeline. Good for beginners.",
   },
   {
     id: 6,
@@ -59,8 +55,7 @@ const INVESTMENT_OPTIONS = [
     riskLevel: "Low–Medium",
     minHorizonYears: 3,
     suitableForStudents: true,
-    description:
-      "A long-term savings plan aimed at education expenses. Good if you plan for tuition or grad school.",
+    description: "A long-term savings plan aimed at education expenses. Good if you plan for tuition or grad school.",
   },
 ];
 
@@ -153,8 +148,7 @@ router.post(
       suggestions,
       summary: {
         totalContributions,
-        note:
-          "This is a simplified estimate for educational purposes only, not real financial advice.",
+        note: "This is a simplified estimate for educational purposes only, not real financial advice.",
       },
     });
   })

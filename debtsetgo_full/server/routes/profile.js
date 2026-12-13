@@ -38,22 +38,17 @@ router.put(
     const address = optionalString(req.body.address, "address", { max: 255 });
     const state = optionalString(req.body.state, "state", { max: 50 });
 
-    const [taken] = await db.execute("SELECT user_id FROM users WHERE email = ? AND user_id <> ?", [
-      email,
-      userId,
-    ]);
+    const [taken] = await db.execute("SELECT user_id FROM users WHERE email = ? AND user_id <> ?", [email, userId]);
     if (taken.length) throw new HttpError(400, "Email is already used by another account");
 
-    await db.execute("UPDATE users SET full_name = ?, email = ? WHERE user_id = ?", [
-      fullName,
-      email,
+    await db.execute("UPDATE users SET full_name = ?, email = ? WHERE user_id = ?", [fullName, email, userId]);
+
+    const [result] = await db.execute("UPDATE profiles SET age = ?, address = ?, state = ? WHERE user_id = ?", [
+      age,
+      address,
+      state,
       userId,
     ]);
-
-    const [result] = await db.execute(
-      "UPDATE profiles SET age = ?, address = ?, state = ? WHERE user_id = ?",
-      [age, address, state, userId]
-    );
     if (result.affectedRows === 0) {
       await db.execute(
         "INSERT INTO profiles (user_id, age, address, state, income_monthly, credit_card_owned) VALUES (?, ?, ?, ?, 0, FALSE)",

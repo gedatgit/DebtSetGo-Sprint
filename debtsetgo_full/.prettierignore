@@ -1,0 +1,7 @@
+# Prettier (npm run format) skips these.
+node_modules/
+dist/
+package-lock.json
+*.md
+*.sql
+.env*

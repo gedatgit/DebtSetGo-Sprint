@@ -3,20 +3,32 @@ import { useState, useEffect, useMemo } from "react";
 import { getMyTransactions } from "../../api";
 import { monthKey } from "../../shared/income";
 import {
-  CATEGORIES, colorFor, loadBudgets, saveBudget, removeBudget, budgetsForMonth, spentByCategory, BUDGETS_UPDATED,
+  CATEGORIES,
+  colorFor,
+  loadBudgets,
+  saveBudget,
+  removeBudget,
+  budgetsForMonth,
+  spentByCategory,
+  BUDGETS_UPDATED,
 } from "../../shared/budget";
 
 const HISTORY_MONTHS = 12;
 
 /** "2026-11" → "November 2026" */
 const monthLabel = (key) =>
-  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+  new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1).toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 const money = (n) => `$${Number(n).toFixed(2)}`;
 
 /** The last 12 months and next month, newest first, as "YYYY-MM". */
 function monthOptions() {
   const now = new Date();
-  return Array.from({ length: HISTORY_MONTHS + 1 }, (_, i) => monthKey(new Date(now.getFullYear(), now.getMonth() + 1 - i, 1)));
+  return Array.from({ length: HISTORY_MONTHS + 1 }, (_, i) =>
+    monthKey(new Date(now.getFullYear(), now.getMonth() + 1 - i, 1))
+  );
 }
 
 export default function BudgetPage({ userId }) {
@@ -33,7 +45,9 @@ export default function BudgetPage({ userId }) {
 
   useEffect(() => {
     if (!userId) return;
-    loadBudgets().then(setHistory).catch((e) => console.error("Failed to load budgets:", e));
+    loadBudgets()
+      .then(setHistory)
+      .catch((e) => console.error("Failed to load budgets:", e));
     const now = new Date();
     const from = monthKey(new Date(now.getFullYear(), now.getMonth() - (HISTORY_MONTHS - 1), 1));
     getMyTransactions({ from, to: thisMonth })
@@ -51,11 +65,20 @@ export default function BudgetPage({ userId }) {
     const cats = [...new Set([...CATEGORIES, ...Object.keys(budgets), ...Object.keys(spent)])].filter(
       (c) => budgets[c] != null || spent[c]
     );
-    return cats.map((c, i) => ({ category: c, color: colorFor(c, i), budget: budgets[c] ?? null, spent: spent[c] ?? 0 }));
+    return cats.map((c, i) => ({
+      category: c,
+      color: colorFor(c, i),
+      budget: budgets[c] ?? null,
+      spent: spent[c] ?? 0,
+    }));
   }, [history, transactions, selectedMonth]);
 
   const totals = rows.reduce(
-    (t, r) => ({ budget: t.budget + (r.budget ?? 0), spentBudgeted: t.spentBudgeted + (r.budget != null ? r.spent : 0), unbudgeted: t.unbudgeted + (r.budget == null ? r.spent : 0) }),
+    (t, r) => ({
+      budget: t.budget + (r.budget ?? 0),
+      spentBudgeted: t.spentBudgeted + (r.budget != null ? r.spent : 0),
+      unbudgeted: t.unbudgeted + (r.budget == null ? r.spent : 0),
+    }),
     { budget: 0, spentBudgeted: 0, unbudgeted: 0 }
   );
 
@@ -98,7 +121,9 @@ export default function BudgetPage({ userId }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-slate-900">Budget</h1>
-        <p className="text-slate-600 mt-1">Set a monthly limit per category and compare it with what you actually spent</p>
+        <p className="text-slate-600 mt-1">
+          Set a monthly limit per category and compare it with what you actually spent
+        </p>
       </div>
 
       {/* Set a budget */}
@@ -160,7 +185,9 @@ export default function BudgetPage({ userId }) {
             >
               {saving ? "Saving..." : "Save Budget"}
             </button>
-            {message && <span className={`text-sm ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</span>}
+            {message && (
+              <span className={`text-sm ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</span>
+            )}
           </div>
         </form>
       </div>
@@ -223,8 +250,14 @@ export default function BudgetPage({ userId }) {
                           <span className="text-xs text-slate-400">Not budgeted</span>
                         )}
                       </td>
-                      <td className={`py-3 px-4 text-sm text-right font-medium ${over ? "text-red-600" : "text-green-700"}`}>
-                        {r.budget == null ? "–" : over ? `${money(r.spent - r.budget)} over` : money(r.budget - r.spent)}
+                      <td
+                        className={`py-3 px-4 text-sm text-right font-medium ${over ? "text-red-600" : "text-green-700"}`}
+                      >
+                        {r.budget == null
+                          ? "–"
+                          : over
+                            ? `${money(r.spent - r.budget)} over`
+                            : money(r.budget - r.spent)}
                       </td>
                     </tr>
                   );
@@ -264,7 +297,10 @@ export default function BudgetPage({ userId }) {
                   From <strong>{monthLabel(h.month)}</strong>: {h.category}{" "}
                   {h.amount > 0 ? <strong>{money(h.amount)} a month</strong> : <em>no budget</em>}
                 </span>
-                <button onClick={() => handleRemove(h.id)} className="w-auto p-0 bg-transparent hover:bg-transparent text-red-600 hover:text-red-700 text-xs font-medium">
+                <button
+                  onClick={() => handleRemove(h.id)}
+                  className="w-auto p-0 bg-transparent hover:bg-transparent text-red-600 hover:text-red-700 text-xs font-medium"
+                >
                   Remove
                 </button>
               </li>

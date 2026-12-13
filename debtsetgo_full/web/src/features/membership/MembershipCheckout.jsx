@@ -31,7 +31,7 @@ export default function MembershipCheckout({ userId }) {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const formatCardNumber = (value) => {
     const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
@@ -107,40 +107,35 @@ const [success, setSuccess] = useState(false);
         setError(res.error || "Failed to activate membership.");
       }
     } catch (err) {
-        console.error(err);
-        const msg = err.response?.data?.error || "Failed to activate membership.";
-        setError(msg);
-    }
-        finally {
+      console.error(err);
+      const msg = err.response?.data?.error || "Failed to activate membership.";
+      setError(msg);
+    } finally {
       setLoading(false);
     }
   };
-    if (success) {
-      return (
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl p-12 shadow-lg border border-slate-200 text-center">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-12 h-12 text-green-600" />
-            </div>
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Demo Membership Activated</h2>
-            <p className="text-lg text-slate-600 mb-2">
-              Your {PLAN_NAMES[planFromState]} membership has been activated.
-            </p>
-            <p className="mb-6">
-              <DemoBadge variant="frontend" /> <span className="text-sm text-slate-600">No payment was made.</span>
-            </p>
-            <p className="text-sm text-slate-500">
-              Redirecting to dashboard...
-            </p>
+  if (success) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl p-12 shadow-lg border border-slate-200 text-center">
+          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-12 h-12 text-green-600" />
           </div>
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">Demo Membership Activated</h2>
+          <p className="text-lg text-slate-600 mb-2">Your {PLAN_NAMES[planFromState]} membership has been activated.</p>
+          <p className="mb-6">
+            <DemoBadge variant="frontend" /> <span className="text-sm text-slate-600">No payment was made.</span>
+          </p>
+          <p className="text-sm text-slate-500">Redirecting to dashboard...</p>
         </div>
-      );
-    }
+      </div>
+    );
+  }
 
   return (
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
-    <div>
+      <div>
         <h1 className="text-3xl font-bold text-slate-900 mb-2">Complete Your Purchase</h1>
         <DemoNotice variant="frontend">
           Demo checkout: no payment is processed. Do not enter real card details; any test values work.
@@ -161,9 +156,7 @@ const [success, setSuccess] = useState(false);
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Card Number */}
               <div>
-<label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Card Number
-                </label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Card Number</label>
                 <input
                   type="text"
                   placeholder="1234 5678 9012 3456"
@@ -178,9 +171,7 @@ const [success, setSuccess] = useState(false);
               {/* Expiry and CVV */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
-                    Expiry Date
-                  </label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Expiry Date</label>
                   <input
                     type="text"
                     placeholder="MM/YY"
@@ -192,9 +183,7 @@ const [success, setSuccess] = useState(false);
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
-                    CVV
-                  </label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">CVV</label>
                   <input
                     type="text"
                     placeholder="123"
@@ -209,9 +198,7 @@ const [success, setSuccess] = useState(false);
 
               {/* Name on Card */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Name on Card
-                </label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Name on Card</label>
                 <input
                   type="text"
                   placeholder="John Doe"
@@ -224,9 +211,7 @@ const [success, setSuccess] = useState(false);
 
               {/* Billing Address */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Billing Address
-                </label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Billing Address</label>
                 <input
                   type="text"
                   placeholder="123 Main St, City, State, ZIP"
@@ -260,13 +245,13 @@ const [success, setSuccess] = useState(false);
         <div className="lg:col-span-1">
           <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 sticky top-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Order Summary</h3>
-            
+
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <span className="text-slate-600">Plan</span>
                 <span className="font-semibold text-slate-900">{PLAN_NAMES[planFromState]}</span>
               </div>
-              
+
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <span className="text-slate-600">Amount</span>
                 <span className="text-2xl font-bold text-slate-900">{PLAN_PRICES[planFromState]}</span>

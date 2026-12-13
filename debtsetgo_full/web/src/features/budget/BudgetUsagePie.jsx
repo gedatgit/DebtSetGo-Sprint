@@ -40,8 +40,7 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
     return (
       <SpendingPie transactions={transactions} month={month}>
         <p className="mt-4 text-sm text-slate-500">
-          Set a budget to see how much of it you've used.{" "}
-          <LinkButton onClick={onSetBudget}>Set a budget →</LinkButton>
+          Set a budget to see how much of it you've used. <LinkButton onClick={onSetBudget}>Set a budget →</LinkButton>
         </p>
       </SpendingPie>
     );
@@ -54,8 +53,14 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
     const over = used > budget;
     const color = colorFor(focus, categories.indexOf(focus));
     const slices = over
-      ? [{ name: "Budget", value: budget, fill: color }, { name: "Over budget", value: used - budget, fill: OVER_COLOR }]
-      : [{ name: "Spent", value: used, fill: color }, { name: "Left", value: budget - used, fill: LEFT_COLOR }];
+      ? [
+          { name: "Budget", value: budget, fill: color },
+          { name: "Over budget", value: used - budget, fill: OVER_COLOR },
+        ]
+      : [
+          { name: "Spent", value: used, fill: color },
+          { name: "Left", value: budget - used, fill: LEFT_COLOR },
+        ];
     return (
       <Card
         title={`${focus} Budget`}
@@ -64,12 +69,14 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
       >
         <Donut slices={slices} centre={`${pct(used, budget)}%`} centreSub="used" />
         <p className={`text-center text-sm font-medium ${over ? "text-red-600" : "text-slate-700"}`}>
-          {money(used)} of {money(budget)} ·{" "}
-          {over ? `${money(used - budget)} over` : `${money(budget - used)} left`}
+          {money(used)} of {money(budget)} · {over ? `${money(used - budget)} over` : `${money(budget - used)} left`}
         </p>
         <Rows
           items={slices.map((s) => ({
-            key: s.name, color: s.fill, name: s.name, value: `${money(s.value)} (${pct(s.value, Math.max(budget, used))}%)`,
+            key: s.name,
+            color: s.fill,
+            name: s.name,
+            value: `${money(s.value)} (${pct(s.value, Math.max(budget, used))}%)`,
           }))}
         />
       </Card>
@@ -114,7 +121,9 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
       />
       {unbudgeted > 0 && (
         <p className="mt-3 text-xs text-slate-500">
-          <span className="font-semibold" style={{ color: UNBUDGETED_COLOR }}>{UNBUDGETED_LABEL}:</span>{" "}
+          <span className="font-semibold" style={{ color: UNBUDGETED_COLOR }}>
+            {UNBUDGETED_LABEL}:
+          </span>{" "}
           {money(unbudgeted)} in categories without a budget (not part of this pie).
         </p>
       )}
@@ -138,14 +147,28 @@ export function SpendingPie({ transactions, month, children }) {
         <>
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
-              <Pie data={data} dataKey="value" outerRadius={85} labelLine={false}
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                {data.map((d, i) => <Cell key={d.name} fill={colorFor(d.name, i)} />)}
+              <Pie
+                data={data}
+                dataKey="value"
+                outerRadius={85}
+                labelLine={false}
+                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+              >
+                {data.map((d, i) => (
+                  <Cell key={d.name} fill={colorFor(d.name, i)} />
+                ))}
               </Pie>
               <Tooltip formatter={(v) => money(v)} />
             </PieChart>
           </ResponsiveContainer>
-          <Rows items={data.map((d, i) => ({ key: d.name, color: colorFor(d.name, i), name: d.name, value: money(d.value) }))} />
+          <Rows
+            items={data.map((d, i) => ({
+              key: d.name,
+              color: colorFor(d.name, i),
+              name: d.name,
+              value: money(d.value),
+            }))}
+          />
         </>
       ) : (
         <div className="h-[260px] flex items-center justify-center text-slate-400 text-center">

@@ -44,27 +44,27 @@ API.interceptors.response.use(
 );
 
 // Goals
-export const createGoal = (data) => API.post("/goals", data).then(r => r.data);
-export const getGoal = (id) => API.get(`/goals/${id}`).then(r => r.data);
+export const createGoal = (data) => API.post("/goals", data).then((r) => r.data);
+export const getGoal = (id) => API.get(`/goals/${id}`).then((r) => r.data);
 
 // Income history: { current, history: [{ month: "YYYY-MM", amount }] }
-export const getIncome = () => API.get("/income").then(r => r.data);
-export const setIncome = (amount) => API.put("/income", { amount }).then(r => r.data);
+export const getIncome = () => API.get("/income").then((r) => r.data);
+export const setIncome = (amount) => API.put("/income", { amount }).then((r) => r.data);
 
 // Budget
-export const addExpense = (data) => API.post("/budget/expense", data).then(r => r.data);
-export const getSuggestions = (id) => API.get(`/budget/${id}/suggestions`).then(r => r.data);
-export const getTransactions = (budgetId) => API.get(`/budget/${budgetId}/transactions`).then(r => r.data);
+export const addExpense = (data) => API.post("/budget/expense", data).then((r) => r.data);
+export const getSuggestions = (id) => API.get(`/budget/${id}/suggestions`).then((r) => r.data);
+export const getTransactions = (budgetId) => API.get(`/budget/${budgetId}/transactions`).then((r) => r.data);
 // All of the logged-in user's transactions for a range of months ("YYYY-MM"), newest first.
 // Default (no range): the last 6 months. Each has `month` ("YYYY-MM").
 export const getMyTransactions = ({ from, to } = {}) =>
-  API.get("/budget/transactions", { params: { from, to } }).then(r => r.data);
+  API.get("/budget/transactions", { params: { from, to } }).then((r) => r.data);
 
 // Category budgets (Budget page). Each returns { history: [{ id, category, month, amount }] }.
-export const getCategoryBudgets = () => API.get("/category-budgets").then(r => r.data);
+export const getCategoryBudgets = () => API.get("/category-budgets").then((r) => r.data);
 export const setCategoryBudget = ({ category, amount, month }) =>
-  API.put("/category-budgets", { category, amount, month }).then(r => r.data);
-export const deleteCategoryBudget = (id) => API.delete(`/category-budgets/${id}`).then(r => r.data);
+  API.put("/category-budgets", { category, amount, month }).then((r) => r.data);
+export const deleteCategoryBudget = (id) => API.delete(`/category-budgets/${id}`).then((r) => r.data);
 
 // Register and login: return the JSON body even on 4xx so the forms can show
 // the server's error message.
@@ -81,30 +81,22 @@ export const register = (data) => postJson("/auth/register", data);
 export const login = (data) => postJson("/auth/login", data);
 
 // Profile
-export const getProfile = (userId) =>
-  API.get(`/profile/${userId}`).then((r) => r.data);
+export const getProfile = (userId) => API.get(`/profile/${userId}`).then((r) => r.data);
 
-export const updateProfile = (userId, data) =>
-  API.put(`/profile/${userId}`, data).then((r) => r.data);
+export const updateProfile = (userId, data) => API.put(`/profile/${userId}`, data).then((r) => r.data);
 
-export const estimateStateTax = (payload) =>
-  API.post("/tax/estimate", payload).then((r) => r.data);
+export const estimateStateTax = (payload) => API.post("/tax/estimate", payload).then((r) => r.data);
 
-export const recommendInvestments = (payload) =>
-  API.post("/investments/recommend", payload).then((r) => r.data);
+export const recommendInvestments = (payload) => API.post("/investments/recommend", payload).then((r) => r.data);
 
-export const getLibraryTopics = () =>
-  API.get("/library").then((r) => r.data);
+export const getLibraryTopics = () => API.get("/library").then((r) => r.data);
 
-export const getLibraryArticle = (id) =>
-  API.get(`/library/${id}`).then((r) => r.data);
+export const getLibraryArticle = (id) => API.get(`/library/${id}`).then((r) => r.data);
 
-export const getCreditCoachingPlan = (payload) =>
-  API.post("/credit/coach", payload).then((r) => r.data);
+export const getCreditCoachingPlan = (payload) => API.post("/credit/coach", payload).then((r) => r.data);
 
 // AI version: { source: "ai"|"rules", reason, summary, priorities, reminders, charts, tips, money, disclaimer }
-export const getAICreditCoach = (payload) =>
-  API.post("/ai/credit-coach", payload).then((r) => r.data);
+export const getAICreditCoach = (payload) => API.post("/ai/credit-coach", payload).then((r) => r.data);
 
 /**
  * Same as getAICreditCoach, but streamed: onProgress({ model, fallback, previous })
@@ -156,20 +148,14 @@ async function streamNdjson(path, payload, onProgress = () => {}) {
   }
 }
 
-export const getForumMessages = () =>
-  API.get("/forum/messages").then((r) => r.data);
+export const getForumMessages = () => API.get("/forum/messages").then((r) => r.data);
 
-export const sendForumMessage = (payload) =>
-  API.post("/forum/messages", payload).then((r) => r.data);
+export const sendForumMessage = (payload) => API.post("/forum/messages", payload).then((r) => r.data);
 
-export const cardPayoffWhatIf = (payload) =>
-  API.post("/whatif/card-payoff", payload).then((r) => r.data);
+export const cardPayoffWhatIf = (payload) => API.post("/whatif/card-payoff", payload).then((r) => r.data);
 
-export const compareWhatIf = (payload) =>
-  API.post("/whatif/compare", payload).then((r) => r.data);
+export const compareWhatIf = (payload) => API.post("/whatif/compare", payload).then((r) => r.data);
 
-export const getMembershipStatus = (userId) =>
-  API.get(`/membership/status/${userId}`).then((r) => r.data);
+export const getMembershipStatus = (userId) => API.get(`/membership/status/${userId}`).then((r) => r.data);
 
-export const purchaseMembership = (payload) =>
-  API.post("/membership/purchase", payload).then((r) => r.data);
+export const purchaseMembership = (payload) => API.post("/membership/purchase", payload).then((r) => r.data);

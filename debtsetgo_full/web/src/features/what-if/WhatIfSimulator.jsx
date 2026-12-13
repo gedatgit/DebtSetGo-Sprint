@@ -46,7 +46,7 @@ function SaveVsInvest({ userId }) {
   const [monthlyContribution, setMonthlyContribution] = useState("");
   const [years, setYears] = useState("3");
   const [savingsRate, setSavingsRate] = useState(""); // 可选填
-  const [investRate, setInvestRate] = useState("");   // 可选填（作为投资最大年化）
+  const [investRate, setInvestRate] = useState(""); // 可选填（作为投资最大年化）
 
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -96,7 +96,7 @@ function SaveVsInvest({ userId }) {
         monthlyContribution: Number(monthlyContribution || 0),
         years: Number(years),
         savingsRate: savingRateValue, // 可能是 null
-        investRate: investRateValue,  // 可能是 null
+        investRate: investRateValue, // 可能是 null
       });
       setResult(data);
     } catch (err) {
@@ -113,7 +113,8 @@ function SaveVsInvest({ userId }) {
     <div>
       <DemoNotice variant="work">Currently rule-based; AI version in progress. Educational only.</DemoNotice>
       <p className="section-subtitle">
-        Compare &quot;just saving&quot; vs. investing over time. If you leave rates empty, we use 2% for savings and 0–20% for investing.
+        Compare &quot;just saving&quot; vs. investing over time. If you leave rates empty, we use 2% for savings and
+        0–20% for investing.
       </p>
 
       <div className="tax-form">
@@ -139,10 +140,7 @@ function SaveVsInvest({ userId }) {
 
         <label>
           Time Horizon (years)
-          <select
-            value={years}
-            onChange={(e) => setYears(e.target.value)}
-          >
+          <select value={years} onChange={(e) => setYears(e.target.value)}>
             <option value="1">1 year</option>
             <option value="3">3 years</option>
             <option value="5">5 years</option>
@@ -172,11 +170,7 @@ function SaveVsInvest({ userId }) {
           />
         </label>
 
-        <button
-          className="primary-btn"
-          disabled={loading}
-          onClick={handleRun}
-        >
+        <button className="primary-btn" disabled={loading} onClick={handleRun}>
           {loading ? "Simulating..." : "Run What-If Comparison"}
         </button>
 
@@ -187,11 +181,11 @@ function SaveVsInvest({ userId }) {
         <div className="tax-result">
           {result.profile && (
             <p>
-              Simulation for{" "}
-              <strong>{result.profile.fullName || "you"}</strong>
+              Simulation for <strong>{result.profile.fullName || "you"}</strong>
               {result.profile.state && (
                 <>
-                  {" "}in <strong>{result.profile.state}</strong>
+                  {" "}
+                  in <strong>{result.profile.state}</strong>
                 </>
               )}
               .
@@ -202,59 +196,44 @@ function SaveVsInvest({ userId }) {
             <div className="whatif-card">
               <h3>Savings Only</h3>
               <p>
-                <strong>Rate used:</strong>{" "}
-                {formatPct(result.input.savingsRate)}
+                <strong>Rate used:</strong> {formatPct(result.input.savingsRate)}
               </p>
               <p>
-                <strong>Final Balance:</strong>{" "}
-                ${result.saving.finalBalance.toFixed(2)}
+                <strong>Final Balance:</strong> ${result.saving.finalBalance.toFixed(2)}
               </p>
               <p>
-                <strong>Total Contributed:</strong>{" "}
-                ${result.saving.totalContribution.toFixed(2)}
+                <strong>Total Contributed:</strong> ${result.saving.totalContribution.toFixed(2)}
               </p>
             </div>
 
             <div className="whatif-card">
               <h3>Investing (Range)</h3>
               <p>
-                <strong>Rate range:</strong>{" "}
-                {formatPct(result.input.investMinRate)} –{" "}
+                <strong>Rate range:</strong> {formatPct(result.input.investMinRate)} –{" "}
                 {formatPct(result.input.investMaxRate)}
               </p>
               <p>
-                <strong>Final Balance Range:</strong>{" "}
-                ${result.investingMin.finalBalance.toFixed(2)} – $
+                <strong>Final Balance Range:</strong> ${result.investingMin.finalBalance.toFixed(2)} – $
                 {result.investingMax.finalBalance.toFixed(2)}
               </p>
               <p>
-                <strong>Total Contributed (same as savings):</strong>{" "}
-                ${result.investingMax.totalContribution.toFixed(2)}
+                <strong>Total Contributed (same as savings):</strong> $
+                {result.investingMax.totalContribution.toFixed(2)}
               </p>
             </div>
           </div>
 
           <p className="tax-note">
             Compared to saving only:
-            <br />
-            • If investing returns {formatPct(result.input.investMinRate)} per year
-            (very conservative), you end with{" "}
-            <strong>
-              ${(result.investingMin.finalBalance - result.saving.finalBalance).toFixed(2)}
-            </strong>{" "}
-            more (could be negative).
-            <br />
-            • If investing returns {formatPct(result.input.investMaxRate)} per year,
-            you end with{" "}
-            <strong>
-              ${(result.investingMax.finalBalance - result.saving.finalBalance).toFixed(2)}
-            </strong>{" "}
-            more than just saving.
+            <br />• If investing returns {formatPct(result.input.investMinRate)} per year (very conservative), you end
+            with <strong>${(result.investingMin.finalBalance - result.saving.finalBalance).toFixed(2)}</strong> more
+            (could be negative).
+            <br />• If investing returns {formatPct(result.input.investMaxRate)} per year, you end with{" "}
+            <strong>${(result.investingMax.finalBalance - result.saving.finalBalance).toFixed(2)}</strong> more than
+            just saving.
           </p>
 
-          <p className="tax-note">
-            {result.note}
-          </p>
+          <p className="tax-note">{result.note}</p>
         </div>
       )}
     </div>

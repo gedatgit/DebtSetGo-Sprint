@@ -52,7 +52,10 @@ test("cardPayoffPlan: your plan vs minimum only, interest saved, low-use month",
   assert.ok(plan.interestSaved > 0);
   // 30% of 4000 = 1200: reached after some months of paying 200.
   assert.ok(plan.yours.underLowUseMonth > 0 && plan.yours.underLowUseMonth < plan.yours.months);
-  assert.deepEqual(plan.payoffIn.map((p) => p.months), [12, 24, 36]);
+  assert.deepEqual(
+    plan.payoffIn.map((p) => p.months),
+    [12, 24, 36]
+  );
 });
 
 test("with a credit limit, a growing balance stops at the limit (maxed out)", () => {
@@ -65,5 +68,8 @@ test("with a credit limit, a growing balance stops at the limit (maxed out)", ()
   // No limit given: no cap, same as before.
   assert.equal(simulatePayoff({ balance: 3000, apr: 0.2499, payment: "minimum", newCharges: 100 }).maxedOutMonth, null);
   // A plan that pays it off never maxes out.
-  assert.equal(simulatePayoff({ balance: 3000, apr: 0.2499, payment: 250, newCharges: 100, creditLimit: 4000 }).maxedOutMonth, null);
+  assert.equal(
+    simulatePayoff({ balance: 3000, apr: 0.2499, payment: 250, newCharges: 100, creditLimit: 4000 }).maxedOutMonth,
+    null
+  );
 });

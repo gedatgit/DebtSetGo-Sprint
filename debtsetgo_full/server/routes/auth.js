@@ -21,10 +21,11 @@ router.post(
     if (exist.length > 0) throw new HttpError(400, "Email is already registered");
 
     const hashed = await bcrypt.hash(password, 10);
-    const [result] = await db.execute(
-      "INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)",
-      [email, fullName, hashed]
-    );
+    const [result] = await db.execute("INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)", [
+      email,
+      fullName,
+      hashed,
+    ]);
     const userId = result.insertId;
 
     await db.execute(
@@ -43,10 +44,7 @@ router.post(
     const email = requiredString(req.body.email, "email", { max: 100 });
     const password = requiredString(req.body.password, "password", { max: 200 });
 
-    const [users] = await db.execute(
-      "SELECT user_id, full_name, password_hash FROM users WHERE email = ?",
-      [email]
-    );
+    const [users] = await db.execute("SELECT user_id, full_name, password_hash FROM users WHERE email = ?", [email]);
     const user = users[0];
     // Same message for unknown email / no password / wrong password
     const ok = user?.password_hash && (await bcrypt.compare(password, user.password_hash));

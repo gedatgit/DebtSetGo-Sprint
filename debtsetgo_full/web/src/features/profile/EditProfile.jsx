@@ -4,13 +4,56 @@ import { useNavigate } from "react-router-dom";
 import { getProfile, updateProfile } from "../../api";
 
 const US_STATES = [
-  "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware",
-  "Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky",
-  "Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi",
-  "Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico",
-  "New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania",
-  "Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont",
-  "Virginia","Washington","West Virginia","Wisconsin","Wyoming"
+  "Alabama",
+  "Alaska",
+  "Arizona",
+  "Arkansas",
+  "California",
+  "Colorado",
+  "Connecticut",
+  "Delaware",
+  "Florida",
+  "Georgia",
+  "Hawaii",
+  "Idaho",
+  "Illinois",
+  "Indiana",
+  "Iowa",
+  "Kansas",
+  "Kentucky",
+  "Louisiana",
+  "Maine",
+  "Maryland",
+  "Massachusetts",
+  "Michigan",
+  "Minnesota",
+  "Mississippi",
+  "Missouri",
+  "Montana",
+  "Nebraska",
+  "Nevada",
+  "New Hampshire",
+  "New Jersey",
+  "New Mexico",
+  "New York",
+  "North Carolina",
+  "North Dakota",
+  "Ohio",
+  "Oklahoma",
+  "Oregon",
+  "Pennsylvania",
+  "Rhode Island",
+  "South Carolina",
+  "South Dakota",
+  "Tennessee",
+  "Texas",
+  "Utah",
+  "Vermont",
+  "Virginia",
+  "Washington",
+  "West Virginia",
+  "Wisconsin",
+  "Wyoming",
 ];
 
 export default function EditProfile({ userId }) {
@@ -49,7 +92,7 @@ export default function EditProfile({ userId }) {
         address,
         state,
       });
-      navigate("/profile");   // 保存后返回查看页面
+      navigate("/profile"); // 保存后返回查看页面
     } catch (err) {
       console.error(err);
       alert("Failed to save profile.");
@@ -69,36 +112,22 @@ export default function EditProfile({ userId }) {
       <div className="profile-form">
         <label>
           Name:
-          <input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
+          <input value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </label>
 
         <label>
           Age:
-          <input
-            type="number"
-            min="0"
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-          />
+          <input type="number" min="0" value={age} onChange={(e) => setAge(e.target.value)} />
         </label>
 
         <label>
           Email:
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <input value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
 
         <label>
           Address:
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
+          <input value={address} onChange={(e) => setAddress(e.target.value)} />
         </label>
 
         <label>
@@ -106,7 +135,9 @@ export default function EditProfile({ userId }) {
           <select value={state || ""} onChange={(e) => setState(e.target.value)}>
             <option value="">Select a state</option>
             {US_STATES.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </label>

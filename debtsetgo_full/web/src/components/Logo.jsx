@@ -1,26 +1,20 @@
 // The DebtSetGo logo, used on the login and register pages.
-import React from 'react';
+import React from "react";
 
-export default function Logo({ size = 'md', showText = true, className = '' }) {
+export default function Logo({ size = "md", showText = true, className = "" }) {
   const sizes = {
-    sm: { icon: 24, text: 'text-base' },
-    md: { icon: 32, text: 'text-xl' },
-    lg: { icon: 48, text: 'text-2xl' },
+    sm: { icon: 24, text: "text-base" },
+    md: { icon: 32, text: "text-xl" },
+    lg: { icon: 48, text: "text-2xl" },
   };
 
   const { icon, text } = sizes[size];
-  const green = '#166534'; // dark green
+  const green = "#166534"; // dark green
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       {/* Logo Icon - Stack of money with $ sign */}
-      <svg
-        width={icon}
-        height={icon}
-        viewBox="0 0 48 48"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
+      <svg width={icon} height={icon} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         {/* Bottom stack item */}
         <path
           d="M8 36C8 34.8954 8.89543 34 10 34H38C39.1046 34 40 34.8954 40 36V38C40 39.1046 39.1046 40 38 40H10C8.89543 40 8 39.1046 8 38V36Z"
@@ -37,19 +31,11 @@ export default function Logo({ size = 'md', showText = true, className = '' }) {
           fill={green}
         />
         {/* Dollar sign */}
-        <text
-          x="24"
-          y="28"
-          fontSize="14"
-          fontWeight="bold"
-          fill="white"
-          textAnchor="middle"
-          dominantBaseline="middle"
-        >
+        <text x="24" y="28" fontSize="14" fontWeight="bold" fill="white" textAnchor="middle" dominantBaseline="middle">
           $
         </text>
       </svg>
-      
+
       {/* Logo Text */}
       {showText && (
         <div className={`font-bold ${text}`} style={{ color: green }}>
@@ -60,4 +46,3 @@ export default function Logo({ size = 'md', showText = true, className = '' }) {
     </div>
   );
 }
-

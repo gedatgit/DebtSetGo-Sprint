@@ -105,7 +105,11 @@ export function buildContext({ profile, income, spending, goals, categoryBudgets
     fixed: isFixedCategory(name),
   }));
   const topCategory = top
-    ? { name: top[0], avgMonthly: round10(top[1] / full.length), share: Math.round((top[1] / (avgMonthly * full.length)) * 100) }
+    ? {
+        name: top[0],
+        avgMonthly: round10(top[1] / full.length),
+        share: Math.round((top[1] / (avgMonthly * full.length)) * 100),
+      }
     : null;
 
   const goalList = (goals ?? []).map((g) => {
@@ -137,7 +141,10 @@ export function buildContext({ profile, income, spending, goals, categoryBudgets
       state: profile?.state || null,
       hasCardOnProfile: Boolean(profile?.credit_card_owned),
     },
-    income: { current: round10(currentIncome), history: history.map((h) => ({ month: h.month, amount: round10(h.amount) })) },
+    income: {
+      current: round10(currentIncome),
+      history: history.map((h) => ({ month: h.month, amount: round10(h.amount) })),
+    },
     spending: {
       months: months.map(({ raw, ...m }) => m),
       fullMonths: full.length,
@@ -170,10 +177,7 @@ export async function loadUserContext(userId, { db = defaultDb, now = new Date()
        GROUP BY b.year, b.month, t.category`,
       [userId, from]
     ),
-    db.execute(
-      "SELECT name, target_amount, target_date FROM goals WHERE user_id = ? AND status = 'ACTIVE'",
-      [userId]
-    ),
+    db.execute("SELECT name, target_amount, target_date FROM goals WHERE user_id = ? AND status = 'ACTIVE'", [userId]),
   ]);
 
   // Category budgets need migration 002; without the table the coach just has none.

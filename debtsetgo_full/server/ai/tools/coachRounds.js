@@ -28,9 +28,11 @@ export function readHistory(value) {
   return value.map((item, i) => {
     const text = typeof item?.text === "string" ? item.text.trim() : "";
     if (!text || text.length > 300) throw new HttpError(400, `history[${i}].text must be 1–300 characters`);
-    if (item.choice !== "can" && item.choice !== "cant") throw new HttpError(400, `history[${i}].choice must be "can" or "cant"`);
+    if (item.choice !== "can" && item.choice !== "cant")
+      throw new HttpError(400, `history[${i}].choice must be "can" or "cant"`);
     const round = Number(item.round);
-    if (!Number.isInteger(round) || round < 0 || round > MAX_ROUNDS) throw new HttpError(400, `history[${i}].round must be 0–${MAX_ROUNDS}`);
+    if (!Number.isInteger(round) || round < 0 || round > MAX_ROUNDS)
+      throw new HttpError(400, `history[${i}].round must be 0–${MAX_ROUNDS}`);
     const id = String(item.id ?? "").slice(0, 12) || `h${i + 1}`;
     const replaces = typeof item.replaces === "string" && item.replaces ? item.replaces.slice(0, 12) : null;
     return { id, text, critical: item.critical === true, choice: item.choice, round, replaces };
@@ -78,9 +80,13 @@ export function trendOf(first, last) {
  */
 export function buildProfile(answers, signals, ctx) {
   const top = ctx.spending.topCategory;
-  const full = ctx.spending.months.filter((m) => !m.partial).slice().reverse(); // oldest first
+  const full = ctx.spending.months
+    .filter((m) => !m.partial)
+    .slice()
+    .reverse(); // oldest first
   const now = ctx.spending.months.find((m) => m.partial);
-  const first = full[0], last = full[full.length - 1];
+  const first = full[0],
+    last = full[full.length - 1];
   const budget = new Map((ctx.budgets ?? []).map((b) => [b.category, b.monthly]));
   return {
     hasCard: answers.hasCard,
@@ -98,7 +104,8 @@ export function buildProfile(answers, signals, ctx) {
     thisMonthSoFar: now ? { month: now.month, spent: now.total, byCategory: now.byCategory } : null,
     // Every category, biggest first. fixed = a bill that is hard to cut (rent, utilities).
     categories: ctx.spending.categoryAvg.map((c) => {
-      const from = first?.byCategory[c.name] ?? 0, to = last?.byCategory[c.name] ?? 0;
+      const from = first?.byCategory[c.name] ?? 0,
+        to = last?.byCategory[c.name] ?? 0;
       return {
         name: c.name,
         avgMonthly: c.avgMonthly,
@@ -190,7 +197,9 @@ export function buildFinalInput(profile, history, coachSaid = []) {
     student: profile,
     yourEarlierMessages: coachSaid,
     chains,
-    canDo: history.filter((h) => h.choice === "can").map((h) => ({ id: h.id, about: topicOf(h.text), text: h.text, critical: h.critical })),
+    canDo: history
+      .filter((h) => h.choice === "can")
+      .map((h) => ({ id: h.id, about: topicOf(h.text), text: h.text, critical: h.critical })),
     mustAddress: chains.filter((c) => c.needsBlocker).map((c) => c.id),
   };
 }
@@ -208,8 +217,10 @@ const words = (t) => new Set(t.toLowerCase().match(/[a-z]{4,}/g) ?? []);
 
 /** Share of the shorter text's words (4+ letters) that the other text also has. */
 export function overlap(a, b) {
-  const x = words(a), y = words(b);
-  const small = x.size <= y.size ? x : y, big = small === x ? y : x;
+  const x = words(a),
+    y = words(b);
+  const small = x.size <= y.size ? x : y,
+    big = small === x ? y : x;
   if (small.size === 0) return 0;
   let same = 0;
   for (const w of small) if (big.has(w)) same++;
@@ -224,14 +235,19 @@ export function overlap(a, b) {
 export function validateRound(answer, input) {
   const text = textChecker(input);
   const message = text(answer.message, "message", { min: 10, max: 300 });
-  for (const [field, v] of [["message", answer.message], ["criticalNote", answer.criticalNote]]) {
+  for (const [field, v] of [
+    ["message", answer.message],
+    ["criticalNote", answer.criticalNote],
+  ]) {
     if (isPlaceholder(v)) throw new Error(`${field} copies the example; write your own words for this student`);
   }
 
   const needNote = hasCriticalCant(input.cantDoNow);
   const note = typeof answer.criticalNote === "string" ? answer.criticalNote.trim() : "";
   if (needNote && note.length < 10) {
-    throw new Error("criticalNote is required: a tip in cantDoNow is critical. Say plainly that it matters for their credit");
+    throw new Error(
+      "criticalNote is required: a tip in cantDoNow is critical. Say plainly that it matters for their credit"
+    );
   }
   const criticalNote = needNote ? text(note, "criticalNote", { max: 300 }) : "";
 
@@ -239,7 +255,9 @@ export function validateRound(answer, input) {
     throw new Error("suggestions must be a list of 1 to 3 items");
   }
   const byId = new Map(input.cantDoNow.map((c) => [c.id, c]));
-  const seen = new Set([...input.canDo, ...input.alreadyRejected, ...input.cantDoNow.map((c) => c.text)].map((t) => t.toLowerCase()));
+  const seen = new Set(
+    [...input.canDo, ...input.alreadyRejected, ...input.cantDoNow.map((c) => c.text)].map((t) => t.toLowerCase())
+  );
   const earlier = [...input.alreadyRejected, ...input.canDo];
   // A bad suggestion is dropped (code fills the gap, see fillMissing); the AI is
   // only asked again when none of its suggestions pass.
@@ -249,14 +267,20 @@ export function validateRound(answer, input) {
     try {
       const replaced = byId.get(s?.replaces);
       if (!replaced) {
-        throw new Error(`suggestions[${i}].replaces "${s?.replaces}" is not allowed; use one of: ${[...byId.keys()].join(", ")}`);
+        throw new Error(
+          `suggestions[${i}].replaces "${s?.replaces}" is not allowed; use one of: ${[...byId.keys()].join(", ")}`
+        );
       }
-      if (suggestions.some((x) => x.replaces === replaced.id)) throw new Error("give at most one suggestion per tip in cantDoNow");
+      if (suggestions.some((x) => x.replaces === replaced.id))
+        throw new Error("give at most one suggestion per tip in cantDoNow");
       const value = text(s.text, `suggestions[${i}].text`, { max: 200 });
-      if (seen.has(value.toLowerCase())) throw new Error(`suggestions[${i}] repeats a tip they already saw; suggest something new`);
+      if (seen.has(value.toLowerCase()))
+        throw new Error(`suggestions[${i}] repeats a tip they already saw; suggest something new`);
       // Rewording the tip they just said they can't do is not a new option.
       if (overlap(value, replaced.text) >= 0.6 || earlier.some((t) => overlap(value, t) >= 0.75)) {
-        throw new Error(`suggestions[${i}] is almost the same as a tip they already saw; suggest a different, smaller action`);
+        throw new Error(
+          `suggestions[${i}] is almost the same as a tip they already saw; suggest a different, smaller action`
+        );
       }
       seen.add(value.toLowerCase());
       suggestions.push({ replaces: replaced.id, text: value, critical: replaced.critical });
@@ -293,20 +317,26 @@ function specificsOf(student) {
  */
 export function validateFinal(answer, input) {
   const text = textChecker(input);
-  if (isPlaceholder(answer.summary)) throw new Error("summary copies the example; write your own words for this student");
+  if (isPlaceholder(answer.summary))
+    throw new Error("summary copies the example; write your own words for this student");
   const summary = text(answer.summary, "summary", { min: 20, max: 800 });
 
   const canIds = new Map(input.canDo.map((c) => [c.id, c]));
   const specifics = specificsOf(input.student);
   const rawSteps = Array.isArray(answer.steps) ? answer.steps : [];
-  if (input.canDo.length > 0 && rawSteps.length === 0) throw new Error("steps must be a list of 1 to 5 items from DATA.canDo");
+  if (input.canDo.length > 0 && rawSteps.length === 0)
+    throw new Error("steps must be a list of 1 to 5 items from DATA.canDo");
   const used = new Set();
   const steps = [];
   const problems = [];
-  let needData = 0, generic = 0;
+  let needData = 0,
+    generic = 0;
   (input.canDo.length ? rawSteps : []).slice(0, 5).forEach((st, i) => {
     const from = canIds.get(st?.from);
-    if (!from) return problems.push(`steps[${i}].from "${st?.from}" is not an id from DATA.canDo (${[...canIds.keys()].join(", ")})`);
+    if (!from)
+      return problems.push(
+        `steps[${i}].from "${st?.from}" is not an id from DATA.canDo (${[...canIds.keys()].join(", ")})`
+      );
     if (used.has(from.id)) return;
     let stepText;
     try {
@@ -382,14 +412,20 @@ export const withIds = (suggestions, round) => suggestions.map((s, i) => ({ id: 
 // specific topics come first.
 const ALTERNATIVES = [
   [/automatic payments|autopay/i, "Set a phone reminder three days before each card due date."],
-  [/more than your income|spent more|spending more/i, "Write down every purchase for one week to see where the money really goes."],
+  [
+    /more than your income|spent more|spending more/i,
+    "Write down every purchase for one week to see where the money really goes.",
+  ],
   [/extra payments?|statement date/i, "Pay for one category, like food, with debit or cash instead of the card."],
   [/full statement balance/i, "Pay a fixed amount above the minimum each month, even a small one."],
   [/late|minimum|due date|on time/i, "Turn on autopay for just the minimum payment, so a payment can never be missed."],
   [/utili[sz]ation|limit/i, "Leave the card at home for one week and use debit instead."],
   [/biggest|budget|category/i, "Set a budget for just one category on the Budget page and check it once a week."],
   [/left over|emergency|aside|sav/i, "Move a small fixed amount to savings each payday, before you spend anything."],
-  [/no credit card|student or secured card|first card/i, "Ask your bank whether you could open a secured card with a small deposit."],
+  [
+    /no credit card|student or secured card|first card/i,
+    "Ask your bank whether you could open a secured card with a small deposit.",
+  ],
   [/income/i, "Add your income on the dashboard, even a rough number is better than none."],
 ];
 const GENERIC = "Try a smaller version of this for one month, then build up from there.";
@@ -399,7 +435,10 @@ export function ruleRound(input) {
   const suggestions = [];
   for (const c of input.cantDoNow) {
     if (suggestions.length === 3) break;
-    let alt = (ALTERNATIVES.find(([re, text]) => re.test(c.text) && !used.has(text) && overlap(text, c.text) < 0.6) ?? [null, GENERIC])[1];
+    let alt = (ALTERNATIVES.find(([re, text]) => re.test(c.text) && !used.has(text) && overlap(text, c.text) < 0.6) ?? [
+      null,
+      GENERIC,
+    ])[1];
     if (used.has(alt) || input.alreadyRejected.includes(alt) || input.canDo.includes(alt)) alt = GENERIC;
     if (used.has(alt)) continue;
     used.add(alt);
@@ -451,7 +490,15 @@ export function ruleFinal(input) {
     .map((c) => ({ from: c.id, text: c.text, how: null, critical: c.critical }));
   const blockers = input.chains
     .filter((c) => c.needsBlocker)
-    .map((c) => ({ chain: c.id, about: c.about, critical: c.critical, outcome: c.outcome, said: c.tried.filter((t) => t.answer === "cant").length, text: ruleBlocker(c), fromCode: true }))
+    .map((c) => ({
+      chain: c.id,
+      about: c.about,
+      critical: c.critical,
+      outcome: c.outcome,
+      said: c.tried.filter((t) => t.answer === "cant").length,
+      text: ruleBlocker(c),
+      fromCode: true,
+    }))
     // Two chains on the same topic would read the same: keep one.
     .filter((b, i, all) => all.findIndex((x) => x.text === b.text) === i)
     .sort((a, b) => Number(b.critical) - Number(a.critical));

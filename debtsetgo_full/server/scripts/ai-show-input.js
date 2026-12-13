@@ -26,7 +26,9 @@ const opt = (name, fallback) => args.find((a) => a.startsWith(`--${name}=`))?.sp
 
 async function main() {
   if (!email) {
-    console.error("Usage: node scripts/ai-show-input.js <email> [--card=yes] [--pays=sometimes] [--usage=high] [--cards=one] [--prompt] [--ask]");
+    console.error(
+      "Usage: node scripts/ai-show-input.js <email> [--card=yes] [--pays=sometimes] [--usage=high] [--cards=one] [--prompt] [--ask]"
+    );
     process.exitCode = 1;
     return;
   }
@@ -61,7 +63,16 @@ async function main() {
     const configured = loadProviders();
     const providers = configured.length
       ? configured
-      : [{ name: "ollama", baseURL: "http://localhost:11434/v1", apiKey: "ollama", model: "qwen2.5:3b", jsonMode: true, timeoutMs: 120_000 }];
+      : [
+          {
+            name: "ollama",
+            baseURL: "http://localhost:11434/v1",
+            apiKey: "ollama",
+            model: "qwen2.5:3b",
+            jsonMode: true,
+            timeoutMs: 120_000,
+          },
+        ];
     console.log(`\n=== AI ANSWER (${providers.map((p) => `${p.name}: ${p.model}`).join(", ")}) ===\n`);
     const result = await askAI({
       tool: "ai-show-input",

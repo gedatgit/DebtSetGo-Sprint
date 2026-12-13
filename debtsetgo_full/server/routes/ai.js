@@ -57,7 +57,9 @@ async function askLogged(ask, { tool, system, input, validate, onProgress }) {
       // The prompt is the same for every model: log it once, before the first one.
       if (!promptLogged) {
         promptLogged = true;
-        aiLog(`[${tool}] prompt sent to the AI:\n--- system ---\n${system}\n--- user ---\nDATA:\n${JSON.stringify(input, null, 2)}`);
+        aiLog(
+          `[${tool}] prompt sent to the AI:\n--- system ---\n${system}\n--- user ---\nDATA:\n${JSON.stringify(input, null, 2)}`
+        );
       }
       onProgress({ type: "model", model, fallback: index > 0, previous });
     },
@@ -111,7 +113,10 @@ export async function creditCoach(
     // What the advice was based on, so the page can show where the numbers come from.
     basedOn: {
       ...input.money,
-      months: ctx.spending.months.filter((m) => !m.partial).map((m) => m.month).reverse(), // oldest first
+      months: ctx.spending.months
+        .filter((m) => !m.partial)
+        .map((m) => m.month)
+        .reverse(), // oldest first
     },
     disclaimer: DISCLAIMER,
   };

@@ -79,11 +79,11 @@ export default function DashboardOverview({ userId, userName }) {
       if (e.detail) setBudgetHistory(e.detail.history);
     };
 
-    window.addEventListener('budgetUpdated', handleBudgetUpdate);
+    window.addEventListener("budgetUpdated", handleBudgetUpdate);
     window.addEventListener(INCOME_UPDATED, handleIncomeUpdate);
     window.addEventListener(BUDGETS_UPDATED, handleBudgetsUpdate);
     return () => {
-      window.removeEventListener('budgetUpdated', handleBudgetUpdate);
+      window.removeEventListener("budgetUpdated", handleBudgetUpdate);
       window.removeEventListener(INCOME_UPDATED, handleIncomeUpdate);
       window.removeEventListener(BUDGETS_UPDATED, handleBudgetsUpdate);
     };
@@ -93,21 +93,21 @@ export default function DashboardOverview({ userId, userName }) {
   // then, so a later change never rewrites earlier months.
   const chartData = useMemo(() => {
     const now = new Date();
-    return withBandX(Array.from({ length: CHART_MONTHS }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1 - i), 1);
-      const key = monthKey(d);
-      const expenses = transactions
-        .filter((t) => t.month === key)
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-      const income = incomeForMonth(incomeHistory, key);
-      return {
-        month: d.toLocaleString('default', { month: 'short' }),
-        Income: income,
-        Expenses: Number(expenses.toFixed(2)),
-        // No savings figure for months before any income was set
-        Savings: income === null ? null : Number((income - expenses).toFixed(2)),
-      };
-    }));
+    return withBandX(
+      Array.from({ length: CHART_MONTHS }, (_, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth() - (CHART_MONTHS - 1 - i), 1);
+        const key = monthKey(d);
+        const expenses = transactions.filter((t) => t.month === key).reduce((sum, t) => sum + Number(t.amount), 0);
+        const income = incomeForMonth(incomeHistory, key);
+        return {
+          month: d.toLocaleString("default", { month: "short" }),
+          Income: income,
+          Expenses: Number(expenses.toFixed(2)),
+          // No savings figure for months before any income was set
+          Savings: income === null ? null : Number((income - expenses).toFixed(2)),
+        };
+      })
+    );
   }, [transactions, incomeHistory]);
 
   const monthLabels = chartData.map((d) => d.month);
@@ -128,11 +128,11 @@ export default function DashboardOverview({ userId, userName }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h1 className="text-3xl font-bold text-slate-900 whitespace-nowrap">
-            Welcome back, <span className="whitespace-nowrap">{userName || 'User'}</span>
+            Welcome back, <span className="whitespace-nowrap">{userName || "User"}</span>
           </h1>
           {!isMember && (
             <button
-              onClick={() => navigate('/membership')}
+              onClick={() => navigate("/membership")}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors whitespace-nowrap"
             >
               <Crown className="w-3.5 h-3.5" />
@@ -142,11 +142,11 @@ export default function DashboardOverview({ userId, userName }) {
           {!isMember && <DemoBadge variant="frontend" size="sm" compact />}
         </div>
         <p className="text-slate-600 hidden md:block">
-          {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+          {new Date().toLocaleString("default", { month: "long", year: "numeric" })}
         </p>
       </div>
       <p className="text-slate-600 md:hidden">
-        Here's your financial overview for {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+        Here's your financial overview for {new Date().toLocaleString("default", { month: "long", year: "numeric" })}
       </p>
 
       {/* Quick add: expense + monthly income without leaving the dashboard */}
@@ -163,40 +163,61 @@ export default function DashboardOverview({ userId, userName }) {
               months={months}
               focus={focus}
               onFocus={setFocus}
-              onEditBudgets={() => navigate('/budget')}
+              onEditBudgets={() => navigate("/budget")}
               onBack={closeDetail}
             />
           ) : (
-          <>
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Income vs Expenses Trend</h3>
-          {hasChartData ? (
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" xAxisId={MONTH_AXIS_ID} />
-                {monthBandAxes(monthLabels)}
-                <YAxis stroke="#64748b" />
-                <Tooltip labelFormatter={labelAt(monthLabels)} formatter={(v) => `$${Number(v).toFixed(2)}`} />
-                <Legend />
-                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Income" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} />
-                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Expenses" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} />
-                <Line xAxisId={MONTH_AXIS_ID} type="monotone" dataKey="Savings" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="h-[300px] flex items-center justify-center text-slate-400">
-              <div className="text-center">
-                <p className="text-lg mb-2">No data yet</p>
-                <p className="text-sm">Add expenses and income to see your trends</p>
-              </div>
-            </div>
-          )}
-          <button
-            onClick={() => setShowDetail(true)}
-            className="mt-4 w-auto px-4 py-2 text-sm font-semibold rounded-lg border border-solid border-blue-600 bg-white hover:bg-blue-50 text-blue-700"
-          >
-            Detailed view: budget vs actual
-          </button>
-          </>
+            <>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">Income vs Expenses Trend</h3>
+              {hasChartData ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" xAxisId={MONTH_AXIS_ID} />
+                    {monthBandAxes(monthLabels)}
+                    <YAxis stroke="#64748b" />
+                    <Tooltip labelFormatter={labelAt(monthLabels)} formatter={(v) => `$${Number(v).toFixed(2)}`} />
+                    <Legend />
+                    <Line
+                      xAxisId={MONTH_AXIS_ID}
+                      type="monotone"
+                      dataKey="Income"
+                      stroke="#3b82f6"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                    <Line
+                      xAxisId={MONTH_AXIS_ID}
+                      type="monotone"
+                      dataKey="Expenses"
+                      stroke="#ef4444"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                    <Line
+                      xAxisId={MONTH_AXIS_ID}
+                      type="monotone"
+                      dataKey="Savings"
+                      stroke="#10b981"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[300px] flex items-center justify-center text-slate-400">
+                  <div className="text-center">
+                    <p className="text-lg mb-2">No data yet</p>
+                    <p className="text-sm">Add expenses and income to see your trends</p>
+                  </div>
+                </div>
+              )}
+              <button
+                onClick={() => setShowDetail(true)}
+                className="mt-4 w-auto px-4 py-2 text-sm font-semibold rounded-lg border border-solid border-blue-600 bg-white hover:bg-blue-50 text-blue-700"
+              >
+                Detailed view: budget vs actual
+              </button>
+            </>
           )}
         </div>
 
@@ -209,7 +230,7 @@ export default function DashboardOverview({ userId, userName }) {
             month={months[months.length - 1]}
             focus={focus}
             onFocus={setFocus}
-            onSetBudget={() => navigate('/budget')}
+            onSetBudget={() => navigate("/budget")}
           />
         ) : (
           <SpendingPie transactions={transactions} month={months[months.length - 1]} />
@@ -221,7 +242,7 @@ export default function DashboardOverview({ userId, userName }) {
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-semibold text-slate-900">Recent Transactions</h3>
           <button
-            onClick={() => navigate('/transactions')}
+            onClick={() => navigate("/transactions")}
             className="w-auto px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
           >
             View all →
@@ -233,7 +254,7 @@ export default function DashboardOverview({ userId, userName }) {
               <li key={t.txn_id} className="flex items-center justify-between py-2 text-sm">
                 <div className="flex items-center gap-3">
                   <span className="text-slate-500 w-14">
-                    {new Date(t.txn_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {new Date(t.txn_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                   </span>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                     {t.category}
@@ -253,7 +274,7 @@ export default function DashboardOverview({ userId, userName }) {
         <div className="flex items-center gap-4 mb-4">
           <h2 className="text-2xl font-bold text-slate-900 whitespace-nowrap">AI Tools</h2>
           <button
-            onClick={() => navigate('/ai-tools')}
+            onClick={() => navigate("/ai-tools")}
             className="w-auto px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
           >
             Explore more tools
@@ -261,17 +282,24 @@ export default function DashboardOverview({ userId, userName }) {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { id: 'credit-coach', title: 'AI Credit Coach', icon: Sparkles, color: 'blue', route: '/credit-coach', ai: true },
-            { id: 'what-if', title: 'What-If Simulator', icon: Brain, color: 'orange', route: '/what-if' },            
-            { id: 'tax-advisor', title: 'Tax Advisor', icon: Calculator, color: 'purple', route: '/tax-advisor' },
-            { id: 'investments', title: 'Investments', icon: TrendingUp, color: 'green', route: '/investments' }
+            {
+              id: "credit-coach",
+              title: "AI Credit Coach",
+              icon: Sparkles,
+              color: "blue",
+              route: "/credit-coach",
+              ai: true,
+            },
+            { id: "what-if", title: "What-If Simulator", icon: Brain, color: "orange", route: "/what-if" },
+            { id: "tax-advisor", title: "Tax Advisor", icon: Calculator, color: "purple", route: "/tax-advisor" },
+            { id: "investments", title: "Investments", icon: TrendingUp, color: "green", route: "/investments" },
           ].map((tool) => {
             const Icon = tool.icon;
             const colorClasses = {
-              blue: 'bg-blue-100 text-blue-600',
-              purple: 'bg-purple-100 text-purple-600',
-              green: 'bg-green-100 text-green-600',
-              orange: 'bg-orange-100 text-orange-600'
+              blue: "bg-blue-100 text-blue-600",
+              purple: "bg-purple-100 text-purple-600",
+              green: "bg-green-100 text-green-600",
+              orange: "bg-orange-100 text-orange-600",
             };
             return (
               <div
@@ -279,7 +307,9 @@ export default function DashboardOverview({ userId, userName }) {
                 onClick={() => navigate(tool.route)}
                 className="bg-white rounded-xl p-4 shadow-sm border border-slate-200 hover:shadow-md hover:border-green-300 transition-all cursor-pointer"
               >
-                <div className={`w-10 h-10 ${colorClasses[tool.color]} rounded-lg flex items-center justify-center mb-3`}>
+                <div
+                  className={`w-10 h-10 ${colorClasses[tool.color]} rounded-lg flex items-center justify-center mb-3`}
+                >
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="font-semibold text-slate-900 flex items-center gap-2">
