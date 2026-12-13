@@ -1,3 +1,4 @@
+// Top navigation bar (sticky) shown on every logged-in page.
 import { NavLink, Link } from 'react-router-dom';
 import Logo from './Logo';
 import DemoBadge from './DemoBadge';

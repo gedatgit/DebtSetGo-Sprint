@@ -9,6 +9,63 @@ The system uses smart analytics and automation to help users build financial lit
 
 Will be deployed soon
 
+## Where things are
+
+The app is in `debtsetgo_full/`. Planning notes and sprint reports are in `docs/` (kept local, not in git).
+
+```text
+debtsetgo_full/
+├── docker-compose.yml        runs MySQL, the server and the web app together
+├── mysql_init.sql            database tables (run once when MySQL starts empty)
+├── migrations/               database changes added later
+├── server/                   Express API (Node), everything under /api
+│   ├── index.js              starts the server
+│   ├── app.js                connects every route to its /api path
+│   ├── db.js                 MySQL connection
+│   ├── routes/               one file per /api area (budget.js = /api/budget, ...)
+│   ├── ai/                   everything AI
+│   │   ├── llm.js            talks to the AI models (Gemini, Ollama), fallback, retries
+│   │   ├── context.js        loads the user's income, spending, budgets and goals for the AI
+│   │   ├── prompts/          the instructions each AI tool gets (.md, plain text)
+│   │   └── tools/            the AI tools: creditCoach.js, coachRounds.js, appTools.js
+│   ├── lib/                  small helpers: input checks, errors, login tokens, card payoff math
+│   ├── middleware/           requireAuth (login check)
+│   ├── scripts/              run by hand: seed-demo.js, dbtest.js, ai-try.js, ai-show-input.js
+│   └── test/                 tests (npm test)
+└── web/                      React app (Vite + Tailwind)
+    └── src/
+        ├── App.jsx           every page's address (route)
+        ├── api.js            every call to the server
+        ├── styles.css        global styles
+        ├── components/       pieces shared by many pages: Navbar, Logo, DemoBadge
+        ├── shared/           shared helpers: budget categories, income, chart month axes
+        ├── features/         one folder per part of the app:
+        │   ├── dashboard/    /app        DashboardOverview, QuickAdd
+        │   ├── budget/       /budget     BudgetPage and the budget charts
+        │   ├── transactions/ /transactions
+        │   ├── goals/        /goals
+        │   ├── credit-coach/ /credit-coach  AICreditCoach, CoachRounds
+        │   ├── what-if/      /what-if    WhatIfSimulator, CardPayoff
+        │   ├── ai-tools/     /ai-tools, /library, /forum, /tax-advisor, /investments, /ai-mistakes
+        │   ├── profile/      /profile, /profile/edit
+        │   ├── auth/         landing, /login, /register
+        │   └── membership/   /membership, /membership/checkout
+        └── unused/           old components no page uses (kept for reference)
+```
+
+Common edits:
+
+| To change...                         | Look in                                             |
+| ------------------------------------ | --------------------------------------------------- |
+| a page                               | `web/src/features/<page>/`                          |
+| what the Credit Coach AI is told     | `server/ai/prompts/`                                |
+| how the AI's answer is checked       | `server/ai/tools/creditCoach.js`, `coachRounds.js`  |
+| the tool buttons in "top priorities" | `server/ai/tools/appTools.js`                       |
+| spending categories                  | `web/src/shared/budget.js`                          |
+| an /api endpoint                     | `server/routes/<area>.js` (paths in `server/app.js`) |
+| database tables                      | `mysql_init.sql` and `migrations/`                  |
+| AI provider, model or keys           | `debtsetgo_full/.env` (see `.env.example`)          |
+
 ## First-time setup
 The real settings files (`.env`) hold passwords and keys, so they are not in git.
 Each one has a template next to it (`.env.example`) to copy and fill in.

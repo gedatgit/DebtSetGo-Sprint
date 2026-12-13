@@ -1,3 +1,4 @@
+// /api/auth: register and log in.
 import express from "express";
 import bcrypt from "bcrypt";
 import { db } from "../db.js";

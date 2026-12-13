@@ -1,3 +1,4 @@
+// The DebtSetGo logo, used on the login and register pages.
 import React from 'react';
 
 export default function Logo({ size = 'md', showText = true, className = '' }) {

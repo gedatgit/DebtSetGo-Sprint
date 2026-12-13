@@ -1,7 +1,7 @@
 import mysql from "mysql2/promise";
 import "dotenv/config";
 
-// Single source of truth for DB settings (also used by dbtest.js).
+// Single source of truth for DB settings (also used by scripts/dbtest.js).
 export const dbConfig = {
   host: process.env.MYSQL_HOST || "mysql",
   port: Number(process.env.MYSQL_PORT) || 3306,

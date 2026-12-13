@@ -1,3 +1,4 @@
+// /api/tax: state tax rules and refund estimates (demo).
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler, HttpError } from "../lib/errors.js";

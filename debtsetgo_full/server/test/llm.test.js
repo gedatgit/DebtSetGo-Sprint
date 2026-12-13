@@ -1,7 +1,7 @@
-// Tests for lib/ai/llm.js. They use a fake client, so they never call a real AI.
+// Tests for ai/llm.js. They use a fake client, so they never call a real AI.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askAI, cleanReply, loadProviders, parseReply } from "../lib/ai/llm.js";
+import { askAI, cleanReply, loadProviders, parseReply } from "../ai/llm.js";
 
 const P = (name, extra = {}) => ({ name, baseURL: "http://x", apiKey: "k", model: `${name}-model`, jsonMode: true, ...extra });
 const silent = () => {};

@@ -1,3 +1,4 @@
+// Entry point: mounts <App /> into index.html and loads the global styles.
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

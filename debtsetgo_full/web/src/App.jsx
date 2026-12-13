@@ -1,3 +1,4 @@
+// All page routes (react-router). Logged out: landing, login, register. Logged in: every page, inside the shared layout (Navbar).
 import { useState, useEffect, useCallback } from "react";
 import {
   Routes,
@@ -7,26 +8,26 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { getToken, clearSession } from "./api";
-import Login from "./components/Login";
-import Register from "./components/Register";
-import Landing from "./components/Landing";
+import Login from "./features/auth/Login";
+import Register from "./features/auth/Register";
+import Landing from "./features/auth/Landing";
 import Navbar from "./components/Navbar";
-import DashboardOverview from "./components/DashboardOverview";
-import TransactionsPage from "./components/TransactionsPage";
-import BudgetPage from "./components/BudgetPage";
-import GoalsPage from "./components/GoalsPage";
-import AIToolsPage from "./components/AIToolsPage";
-import Profile from "./components/Profile";
-import EditProfile from "./components/EditProfile";
-import TaxAdvisor from "./components/TaxAdvisor";
-import InvestmentRecommender from "./components/InvestmentRecommender";
-import EducationalLibrary from "./components/EducationalLibrary";
-import AICreditCoach from "./components/AICreditCoach";
-import PeerForum from "./components/PeerForum";
-import WhatIfSimulator from "./components/WhatIfSimulator";
-import AIMistakeLearner from "./components/AIMistakeLearner";
-import MembershipPlans from "./components/MembershipPlans";
-import MembershipCheckout from "./components/MembershipCheckout";
+import DashboardOverview from "./features/dashboard/DashboardOverview";
+import TransactionsPage from "./features/transactions/TransactionsPage";
+import BudgetPage from "./features/budget/BudgetPage";
+import GoalsPage from "./features/goals/GoalsPage";
+import AIToolsPage from "./features/ai-tools/AIToolsPage";
+import Profile from "./features/profile/Profile";
+import EditProfile from "./features/profile/EditProfile";
+import TaxAdvisor from "./features/ai-tools/TaxAdvisor";
+import InvestmentRecommender from "./features/ai-tools/InvestmentRecommender";
+import EducationalLibrary from "./features/ai-tools/EducationalLibrary";
+import AICreditCoach from "./features/credit-coach/AICreditCoach";
+import PeerForum from "./features/ai-tools/PeerForum";
+import WhatIfSimulator from "./features/what-if/WhatIfSimulator";
+import AIMistakeLearner from "./features/ai-tools/AIMistakeLearner";
+import MembershipPlans from "./features/membership/MembershipPlans";
+import MembershipCheckout from "./features/membership/MembershipCheckout";
 import { DemoNotice } from "./components/DemoBadge";
 
 import "./styles.css";

@@ -16,7 +16,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 /**
  * A typical minimum payment: 1% of the balance plus that month's interest,
  * at least $25 (or the whole balance if it is smaller). Issuers differ; this
- * is a common rule. Mirrored in web/src/components/CardPayoff.jsx for the hint.
+ * is a common rule. Mirrored in web/src/features/what-if/CardPayoff.jsx for the hint.
  */
 export function minimumPayment(balance, apr) {
   if (balance <= 0) return 0;

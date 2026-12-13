@@ -1,3 +1,4 @@
+// Starts the server: checks the database connection, then listens (the app itself is in app.js).
 import "dotenv/config";
 import { createApp } from "./app.js";
 import { checkDbConnection } from "./db.js";

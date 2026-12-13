@@ -1,7 +1,7 @@
 // Tests for the Credit Coach rounds ("I can / can't do this"). No database, no real AI.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContext } from "../lib/ai/context.js";
+import { buildContext } from "../ai/context.js";
 import * as rounds from "../ai/tools/coachRounds.js";
 
 process.env.JWT_SECRET ??= "test-secret";

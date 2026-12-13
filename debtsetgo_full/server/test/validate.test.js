@@ -1,3 +1,4 @@
+// Tests for lib/validate.js (input checks used by the routes).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { email, idParam, isoDate, number, oneOf, positiveAmount, requiredString } from "../lib/validate.js";

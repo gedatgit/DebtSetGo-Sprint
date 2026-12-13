@@ -1,3 +1,4 @@
+// /api/whatif: What-If simulators: save vs. invest (/compare) and pay off credit (/card-payoff, math in lib/cardPayoff.js).
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler } from "../lib/errors.js";

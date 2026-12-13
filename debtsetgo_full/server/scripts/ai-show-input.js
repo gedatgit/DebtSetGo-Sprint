@@ -14,8 +14,8 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { db } from "../db.js";
-import { loadUserContext } from "../lib/ai/context.js";
-import { askAI, loadProviders } from "../lib/ai/llm.js";
+import { loadUserContext } from "../ai/context.js";
+import { askAI, loadProviders } from "../ai/llm.js";
 import * as coach from "../ai/tools/creditCoach.js";
 import { readCreditAnswers } from "../routes/ai.js";
 import { buildCreditPlan } from "../routes/credit.js";

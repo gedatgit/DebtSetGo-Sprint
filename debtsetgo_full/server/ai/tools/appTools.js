@@ -3,7 +3,7 @@
 // really helps with that priority; the page shows one button per pick.
 //
 // path must match a route in web/src/App.jsx. demo = the tool is not finished yet
-// (same set as DEMO_TOOLS in web/src/components/AIToolsPage.jsx).
+// (same set as DEMO_TOOLS in web/src/features/ai-tools/AIToolsPage.jsx).
 // Left out on purpose: the Credit Coach itself (the user is on it) and Smart
 // Payments (an empty placeholder page).
 export const APP_TOOLS = [

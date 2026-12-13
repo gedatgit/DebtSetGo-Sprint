@@ -2,7 +2,7 @@
 // checks and the route logic. No database and no real AI.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContext } from "../lib/ai/context.js";
+import { buildContext } from "../ai/context.js";
 import * as coach from "../ai/tools/creditCoach.js";
 import { buildCreditPlan } from "../routes/credit.js";
 

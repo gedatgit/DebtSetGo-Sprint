@@ -5,7 +5,7 @@
 // set, it falls back to a local Ollama with qwen2.5:3b, so it works out of the box
 // on a PC that has Ollama running.
 import "dotenv/config";
-import { askAI, loadProviders } from "../lib/ai/llm.js";
+import { askAI, loadProviders } from "../ai/llm.js";
 
 const system = `You are a friendly credit coach for college students. Use only the facts in DATA.
 

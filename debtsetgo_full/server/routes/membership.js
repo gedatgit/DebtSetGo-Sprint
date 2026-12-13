@@ -1,3 +1,4 @@
+// /api/membership: membership plans (demo).
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler, HttpError } from "../lib/errors.js";

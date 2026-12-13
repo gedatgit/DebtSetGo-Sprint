@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test",
-    "dbtest": "node dbtest.js",
+    "dbtest": "node scripts/dbtest.js",
     "ai:try": "node scripts/ai-try.js",
     "ai:show-input": "node scripts/ai-show-input.js",
     "seed:demo": "node scripts/seed-demo.js"

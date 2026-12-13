@@ -1,3 +1,4 @@
+// /api/forum: peer forum posts and replies.
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler } from "../lib/errors.js";

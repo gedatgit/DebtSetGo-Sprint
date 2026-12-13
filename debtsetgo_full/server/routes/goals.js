@@ -1,3 +1,4 @@
+// /api/goals: savings goals.
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler, HttpError } from "../lib/errors.js";

@@ -1,3 +1,4 @@
+// /api/credit: rule-based credit tips (also the base tips for the AI Credit Coach).
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler } from "../lib/errors.js";

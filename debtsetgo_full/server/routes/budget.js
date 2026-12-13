@@ -1,3 +1,4 @@
+// /api/budget: expenses (transactions) by category.
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler, HttpError } from "../lib/errors.js";

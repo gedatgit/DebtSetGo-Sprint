@@ -1,3 +1,4 @@
+// /api/profile: read and update the user's profile.
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler, HttpError } from "../lib/errors.js";

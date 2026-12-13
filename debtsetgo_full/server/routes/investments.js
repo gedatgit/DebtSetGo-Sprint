@@ -1,3 +1,4 @@
+// /api/investments: investment ideas (demo).
 import express from "express";
 import { db } from "../db.js";
 import { asyncHandler } from "../lib/errors.js";
