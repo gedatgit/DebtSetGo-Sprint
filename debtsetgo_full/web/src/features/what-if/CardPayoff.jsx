@@ -325,7 +325,7 @@ export default function CardPayoff({ userId }) {
               <button
                 key={p.months}
                 onClick={() => pickPayment(p.payment)}
-                className="mt-0 w-full rounded-lg border border-solid border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-blue-50"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-800 hover:bg-blue-50"
               >
                 <span className="block text-sm text-slate-500">
                   In {p.months / 12} year{p.months > 12 ? "s" : ""}

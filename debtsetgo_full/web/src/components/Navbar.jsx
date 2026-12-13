@@ -51,7 +51,7 @@ export default function Navbar({ userName, onLogout }) {
           {link("/profile", "Profile")}
           <button
             onClick={onLogout}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors h-9 flex items-center"
+            className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 transition-colors h-9 flex items-center"
           >
             Logout
           </button>

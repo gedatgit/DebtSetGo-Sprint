@@ -16,7 +16,7 @@ const MAX_ROUNDS = 3;
 const NOT_AI = "Not AI: the AI couldn't answer, so these are simpler suggestions written by code.";
 
 function ChoiceButtons({ value, onChange, disabled }) {
-  const base = "h-8 w-8 rounded-full border border-solid p-0 text-base font-bold leading-none";
+  const base = "h-8 w-8 rounded-full border text-base font-bold leading-none";
   return (
     <div className="flex shrink-0 gap-1">
       <button
@@ -230,7 +230,7 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
               type="button"
               disabled={!allMarked || loading}
               onClick={() => submit(goesToFinal)}
-              className="w-auto rounded-lg border border-solid border-blue-600 bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-300"
+              className="rounded-lg border border-blue-600 bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-300"
             >
               {loading ? busyText : goesToFinal ? "Submit and get my final plan" : "Submit"}
             </button>
@@ -239,7 +239,7 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
                 type="button"
                 disabled={!allMarked}
                 onClick={() => submit(true)}
-                className="w-auto rounded-lg border border-solid border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Stop here and get my final plan
               </button>

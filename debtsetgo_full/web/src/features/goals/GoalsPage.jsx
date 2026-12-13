@@ -124,7 +124,7 @@ export default function GoalsPage({ userId }) {
           <h2 className="text-xl font-semibold text-slate-900">Create Goal</h2>
           <button
             onClick={() => setShowCreateForm(!showCreateForm)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+            className="mt-3 w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
           >
             {showCreateForm ? "Cancel" : "New Goal"}
           </button>

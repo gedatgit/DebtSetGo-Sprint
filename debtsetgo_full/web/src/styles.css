@@ -150,7 +150,10 @@ input:focus {
   border-color: transparent;
 }
 
-button {
+/* Default look of a plain <button> with no class at all: blue and full width.
+   A button with a class (Tailwind utilities or .primary-btn) styles itself,
+   so it doesn't need mt-0 / w-auto / border-solid to undo this. */
+button:not([class]) {
   background: #2563eb;
   color: #fff;
   border: none;
@@ -162,7 +165,7 @@ button {
   margin-top: 12px;
   transition: background 0.2s;
 }
-button:hover {
+button:not([class]):hover {
   background: #1d4ed8;
 }
 
@@ -471,6 +474,7 @@ body {
   gap: 10px;
 }
 
+/* The blue action button used on the older pages (Profile, What-If, Tax Advisor, ...). */
 .primary-btn {
   background: #2563eb;
   color: #ffffff;
@@ -478,19 +482,10 @@ body {
   border: none;
   padding: 8px 16px;
   cursor: pointer;
-}
-
-.primary-btn:hover {
-  background: #1d4ed8;
-}
-
-.primary-btn {
-  background: #2563eb;
-  color: #ffffff;
-  border-radius: 8px;
-  border: none;
-  padding: 8px 16px;
-  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  transition: background 0.2s;
 }
 
 .primary-btn:hover {

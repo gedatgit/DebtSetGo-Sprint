@@ -177,10 +177,10 @@ export default function BudgetDetailChart({
   const tipAt = (x) => rows[Math.floor(x)]?.tip ?? "";
   const dense = rows.length > 8; // one-month view: no dots on 30 points
 
-  const outline = "w-auto px-3 py-1.5 text-sm font-medium rounded-md border border-solid";
+  const outline = "mt-3 px-3 py-1.5 text-sm font-medium rounded-md border";
   // The four controls (two ranges, month, category) are equal boxes in a 2 x 2 grid
-  // (the card is half the page wide). mt-0: the global button style adds a top margin.
-  const box = "w-full h-10 mt-0 px-3 py-0 text-sm rounded-md border border-solid";
+  // (the card is half the page wide).
+  const box = "w-full h-10 px-3 text-sm rounded-md border";
   const tab = (active) =>
     `${box} font-medium ${
       active
@@ -200,10 +200,7 @@ export default function BudgetDetailChart({
             Budget vs Actual {focus ? `· ${focus}` : "by Category"}
           </h3>
         </div>
-        <button
-          onClick={onEditBudgets}
-          className="w-auto p-0 bg-transparent hover:bg-transparent text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
+        <button onClick={onEditBudgets} className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-700">
           Edit budgets →
         </button>
       </div>
@@ -318,7 +315,7 @@ export default function BudgetDetailChart({
           </p>
           <button
             onClick={onEditBudgets}
-            className="w-auto px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700"
+            className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700"
           >
             Set a budget
           </button>

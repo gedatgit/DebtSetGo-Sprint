@@ -9,10 +9,8 @@ import { CATEGORIES } from "../../shared/budget";
 // the same 3-column grid, so the fields and buttons line up.
 const inputClass =
   "w-full h-11 px-3 py-0 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500";
-// mt-0: the global button style (styles.css) adds a top margin that would push
-// the buttons below the fields next to them.
 const buttonClass =
-  "w-full h-11 mt-0 px-5 py-0 text-white rounded-lg transition-colors disabled:opacity-50 font-semibold whitespace-nowrap";
+  "w-full h-11 px-5 text-white rounded-lg transition-colors disabled:opacity-50 font-semibold whitespace-nowrap";
 const rowClass = "grid grid-cols-1 sm:grid-cols-3 gap-3";
 
 /**

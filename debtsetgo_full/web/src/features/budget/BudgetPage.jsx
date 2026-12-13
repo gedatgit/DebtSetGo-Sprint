@@ -181,7 +181,7 @@ export default function BudgetPage({ userId }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+              className="mt-3 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
             >
               {saving ? "Saving..." : "Save Budget"}
             </button>
@@ -299,7 +299,7 @@ export default function BudgetPage({ userId }) {
                 </span>
                 <button
                   onClick={() => handleRemove(h.id)}
-                  className="w-auto p-0 bg-transparent hover:bg-transparent text-red-600 hover:text-red-700 text-xs font-medium"
+                  className="text-red-600 hover:text-red-700 text-xs font-medium"
                 >
                   Remove
                 </button>

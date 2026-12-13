@@ -94,7 +94,7 @@ export default function Login({ setUserId, setUserName }) {
           </div>
           <button
             disabled={loading}
-            className="w-full bg-blue-600 text-white rounded-xl py-2 disabled:opacity-50 hover:bg-blue-700 transition-colors"
+            className="mt-3 w-full bg-blue-600 text-white font-semibold rounded-xl py-2 disabled:opacity-50 hover:bg-blue-700 transition-colors"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>

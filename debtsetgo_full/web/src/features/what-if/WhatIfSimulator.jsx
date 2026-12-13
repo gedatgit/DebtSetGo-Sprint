@@ -26,7 +26,7 @@ export default function WhatIfSimulator({ userId }) {
             key={m.id}
             onClick={() => setParams({ mode: m.id }, { replace: true })}
             aria-pressed={mode === m.id}
-            className={`mt-0 h-11 w-full rounded-lg border border-solid px-4 py-0 font-semibold ${
+            className={`h-11 w-full rounded-lg border px-4 font-semibold ${
               mode === m.id
                 ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
                 : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"

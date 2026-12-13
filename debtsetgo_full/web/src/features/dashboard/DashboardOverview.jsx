@@ -213,7 +213,7 @@ export default function DashboardOverview({ userId, userName }) {
               )}
               <button
                 onClick={() => setShowDetail(true)}
-                className="mt-4 w-auto px-4 py-2 text-sm font-semibold rounded-lg border border-solid border-blue-600 bg-white hover:bg-blue-50 text-blue-700"
+                className="mt-4 px-4 py-2 text-sm font-semibold rounded-lg border border-blue-600 bg-white hover:bg-blue-50 text-blue-700"
               >
                 Detailed view: budget vs actual
               </button>
@@ -243,7 +243,7 @@ export default function DashboardOverview({ userId, userName }) {
           <h3 className="text-lg font-semibold text-slate-900">Recent Transactions</h3>
           <button
             onClick={() => navigate("/transactions")}
-            className="w-auto px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
+            className="mt-3 px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white"
           >
             View all →
           </button>
@@ -275,7 +275,7 @@ export default function DashboardOverview({ userId, userName }) {
           <h2 className="text-2xl font-bold text-slate-900 whitespace-nowrap">AI Tools</h2>
           <button
             onClick={() => navigate("/ai-tools")}
-            className="w-auto px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="mt-3 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
           >
             Explore more tools
           </button>

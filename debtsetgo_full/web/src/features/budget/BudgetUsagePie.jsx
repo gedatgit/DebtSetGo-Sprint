@@ -199,10 +199,7 @@ function Card({ title, subtitle, action, children }) {
 
 function LinkButton({ onClick, children }) {
   return (
-    <button
-      onClick={onClick}
-      className="w-auto p-0 bg-transparent hover:bg-transparent text-sm font-medium text-blue-600 hover:text-blue-700"
-    >
+    <button onClick={onClick} className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-700">
       {children}
     </button>
   );
@@ -259,7 +256,7 @@ function Rows({ items }) {
           <button
             key={it.key}
             onClick={it.onClick}
-            className="w-full flex items-center justify-between text-sm px-2 py-1 rounded-md bg-transparent hover:bg-slate-100 font-normal"
+            className="w-full flex items-center justify-between text-sm px-2 py-1 rounded-md hover:bg-slate-100 font-normal"
           >
             {content}
           </button>

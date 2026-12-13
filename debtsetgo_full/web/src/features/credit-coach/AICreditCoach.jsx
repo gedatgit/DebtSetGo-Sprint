@@ -41,7 +41,7 @@ function ToolButtons({ tools }) {
         <Link
           key={t.id}
           to={t.path}
-          className="whitespace-nowrap rounded-lg border border-solid border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50"
+          className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-semibold text-blue-700 no-underline hover:bg-blue-50"
         >
           {t.label}
           {t.demo && <span className="ml-1 text-xs font-normal text-slate-500">(demo)</span>} →
@@ -361,7 +361,7 @@ export default function AICreditCoach({ userId }) {
           {result && !loading && (
             <button
               onClick={handleReset}
-              className="w-auto px-4 py-2 rounded-lg border border-solid border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold"
+              className="mt-3 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold"
             >
               Reset
             </button>

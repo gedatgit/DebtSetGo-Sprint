@@ -202,7 +202,7 @@ export default function MembershipPlans({ userId }) {
       <div className="flex justify-center">
         <button
           onClick={handleContinue}
-          className="px-8 py-4 bg-blue-600 text-white text-lg font-semibold rounded-xl hover:bg-blue-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+          className="mt-3 w-full px-8 py-4 bg-blue-600 text-white text-lg font-semibold rounded-xl hover:bg-blue-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
         >
           Continue to Payment
         </button>
