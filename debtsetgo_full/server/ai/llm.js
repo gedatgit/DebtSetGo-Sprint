@@ -131,6 +131,11 @@ async function chat(client, provider, messages, { timeoutMs, temperature, maxTok
       timeout,
     ]);
     return { text: res?.choices?.[0]?.message?.content ?? "", usage: res?.usage };
+  } catch (err) {
+    // When our timer cancels the request, the client may fail with its own "aborted"
+    // error before ours arrives: report it as a timeout either way.
+    if (controller.signal.aborted) throw Object.assign(new Error("timed out"), { code: "ai_timeout" });
+    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -181,8 +186,12 @@ export async function askAI({
   const startedAt = Date.now();
   const timeLeft = () => totalTimeoutMs - (Date.now() - startedAt);
 
+  // Set when a call was cut short because the total time ran out. The timer and
+  // Date.now() can disagree by a millisecond, so timeLeft() alone may still say 1.
+  let outOfTime = false;
+
   for (const [index, provider] of list.entries()) {
-    if (timeLeft() <= 0) return { ok: false, reason: "out_of_time" };
+    if (outOfTime || timeLeft() <= 0) return { ok: false, reason: "out_of_time" };
     onAttempt({ provider: provider.name, model: provider.model, index, previous: list[index - 1]?.model ?? null });
 
     const client = createClient(provider);
@@ -196,10 +205,22 @@ export async function askAI({
     try {
       // Up to two tries per provider: the first answer, then one correction.
       for (let attempt = 1; attempt <= 2; attempt++) {
-        const timeoutMs = Math.min(provider.timeoutMs ?? perCallTimeoutMs, timeLeft());
-        if (timeoutMs <= 0) throw Object.assign(new Error("timed out"), { code: "ai_timeout" });
+        const ownTimeoutMs = provider.timeoutMs ?? perCallTimeoutMs;
+        const timeoutMs = Math.min(ownTimeoutMs, timeLeft());
+        if (timeoutMs <= 0) {
+          outOfTime = true;
+          throw Object.assign(new Error("timed out"), { code: "ai_timeout" });
+        }
 
-        const { text, usage } = await chat(client, provider, messages, { timeoutMs, temperature, maxTokens });
+        let reply;
+        try {
+          reply = await chat(client, provider, messages, { timeoutMs, temperature, maxTokens });
+        } catch (callErr) {
+          // A timeout shorter than the provider's own means the total time ran out.
+          if (callErr?.code === "ai_timeout" && timeoutMs < ownTimeoutMs) outOfTime = true;
+          throw callErr;
+        }
+        const { text, usage } = reply;
         try {
           const data = validate(parseReply(text));
           log({ ...entry, ok: true, attempt, ms: Date.now() - t0, tokens: usage?.total_tokens });
@@ -225,5 +246,5 @@ export async function askAI({
       log({ ...entry, ok: false, ms: Date.now() - t0, reason: failureReason(err) });
     }
   }
-  return { ok: false, reason: timeLeft() <= 0 ? "out_of_time" : "all_failed" };
+  return { ok: false, reason: outOfTime || timeLeft() <= 0 ? "out_of_time" : "all_failed" };
 }
