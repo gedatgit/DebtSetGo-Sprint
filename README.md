@@ -9,6 +9,7 @@ The system uses smart analytics and automation to help users build financial lit
 
 Will be deployed soon
 ## AI coach walk through
+**DISCLAIMER!** NOT REAL FINANCIAL ADVICE
 The AI coach uses Gemini, it will walk with you to create a plan that is best fit for you. It is partially interactive, asking you to make choices while it make decisions and giving you more as you go through it.
 Gemini takes these under consideration
 - Your choices above
