@@ -3,6 +3,9 @@ import { useState, useEffect, useMemo } from "react";
 import { addExpense, getMyTransactions } from "../../api";
 import { monthKey } from "../../shared/income";
 import { CATEGORIES } from "../../shared/budget";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
+import { Label, Input, Select } from "../../components/Field";
 
 const HISTORY_MONTHS = 12;
 
@@ -100,38 +103,37 @@ export default function TransactionsPage({ userId }) {
       </div>
 
       {/* Add Transaction Card */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <h2 className="text-xl font-semibold text-slate-900 mb-4">Add Transaction</h2>
         <form onSubmit={handleAdd} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Amount *</label>
-              <input
+              <Label>Amount *</Label>
+              <Input
                 type="number"
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-              <input
+              <Label>Description</Label>
+              <Input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g., Grocery shopping"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category *</label>
-              <select
+              <Label>Category *</Label>
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                 required
               >
                 {categories.map((cat) => (
@@ -139,23 +141,19 @@ export default function TransactionsPage({ userId }) {
                     {cat}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="flex gap-3">
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-3 w-full px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
+            <Button type="submit" disabled={loading} className="mt-3 w-full px-6 py-2">
               {loading ? "Adding..." : "Add Transaction"}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
 
       {/* Recent Transactions */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-xl font-semibold text-slate-900">Transactions</h2>
           <div className="flex items-center gap-3">
@@ -214,7 +212,7 @@ export default function TransactionsPage({ userId }) {
             <p className="text-sm text-slate-500">Add your first transaction above to get started</p>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export default function InvestmentRecommender({ userId }) {
         Suggests safe, student-friendly investment options based on your budget and risk profile.
       </p>
 
-      <div className="tax-form">
+      <div className="stacked-form">
         <label>
           Monthly Amount to Invest
           <input
@@ -96,7 +96,7 @@ export default function InvestmentRecommender({ userId }) {
       </div>
 
       {result && (
-        <div className="tax-result">
+        <div className="result-card">
           <h3>Suggested Options</h3>
 
           {result.profile && (
@@ -125,7 +125,7 @@ export default function InvestmentRecommender({ userId }) {
             ))}
           </ul>
 
-          <p className="tax-note">
+          <p className="small-note">
             Estimated total contributions over {result.input.horizonYears} years:{" "}
             <strong>${result.summary.totalContributions.toFixed(2)}</strong>
             <br />

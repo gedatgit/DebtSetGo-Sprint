@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import { createGoal, getGoal } from "../../api";
 import { loadIncome, saveIncome, INCOME_UPDATED } from "../../shared/income";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
+import { Label, Input } from "../../components/Field";
 
 export default function GoalsPage({ userId }) {
   const [goals, setGoals] = useState([]);
@@ -101,12 +104,9 @@ export default function GoalsPage({ userId }) {
               className="w-full px-4 py-2 border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
             />
           </div>
-          <button
-            onClick={handleSetIncome}
-            className="w-full px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
-          >
+          <Button onClick={handleSetIncome} className="w-full px-6 py-2.5">
             Set Income
-          </button>
+          </Button>
           {currentIncome !== null && (
             <div className="mt-4 p-4 bg-green-50 border-2 border-green-200 rounded-xl">
               <p className="text-base font-medium text-green-700 flex items-center gap-2">
@@ -119,67 +119,60 @@ export default function GoalsPage({ userId }) {
       </div>
 
       {/* Create Goal */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-slate-900">Create Goal</h2>
-          <button
-            onClick={() => setShowCreateForm(!showCreateForm)}
-            className="mt-3 w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
-          >
+          <Button onClick={() => setShowCreateForm(!showCreateForm)} className="mt-3 w-full px-4 py-2">
             {showCreateForm ? "Cancel" : "New Goal"}
-          </button>
+          </Button>
         </div>
 
         {showCreateForm && (
           <form onSubmit={handleCreateGoal} className="space-y-4 mt-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Goal Name</label>
-              <input
+              <Label>Goal Name</Label>
+              <Input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g., Emergency Fund"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                 required
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Target Amount</label>
-                <input
+                <Label>Target Amount</Label>
+                <Input
                   type="number"
                   value={formData.targetAmount}
                   onChange={(e) => setFormData({ ...formData, targetAmount: e.target.value })}
                   placeholder="0.00"
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Target Date</label>
-                <input
+                <Label>Target Date</Label>
+                <Input
                   type="date"
                   value={formData.targetDate}
                   onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                   required
                 />
               </div>
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
+            <Button type="submit" disabled={loading} className="w-full px-6 py-2.5">
               {loading ? "Creating..." : "Create Goal"}
-            </button>
+            </Button>
           </form>
         )}
-      </div>
+      </Card>
 
       {/* Active Goals */}
       {goals.length > 0 && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+        <Card>
           <h2 className="text-xl font-semibold text-slate-900 mb-4">Active Goals</h2>
           <div className="space-y-4">
             {goals.map((goal, index) => (
@@ -201,7 +194,7 @@ export default function GoalsPage({ userId }) {
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

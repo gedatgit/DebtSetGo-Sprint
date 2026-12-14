@@ -4,6 +4,7 @@ import { addExpense } from "../../api";
 import { saveIncome } from "../../shared/income";
 import { PlusCircle, Wallet } from "lucide-react";
 import { CATEGORIES } from "../../shared/budget";
+import Card from "../../components/Card";
 
 // Every field and button in both forms has the same height, and both forms use
 // the same 3-column grid, so the fields and buttons line up.
@@ -94,9 +95,10 @@ export default function QuickAdd({ userId, monthlyIncome }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Add expense */}
-      <form
+      <Card
+        as="form"
         onSubmit={handleAddExpense}
-        className="bg-white rounded-xl p-6 shadow-sm border border-slate-200"
+
         aria-label="Add expense"
       >
         <div className="flex items-center gap-2 mb-4">
@@ -132,12 +134,13 @@ export default function QuickAdd({ userId, monthlyIncome }) {
           </button>
         </div>
         {message(expenseMsg)}
-      </form>
+      </Card>
 
       {/* Monthly income */}
-      <form
+      <Card
+        as="form"
         onSubmit={handleSetIncome}
-        className="bg-white rounded-xl p-6 shadow-sm border border-slate-200"
+
         aria-label="Set monthly income"
       >
         <div className="flex items-center justify-between mb-4">
@@ -171,7 +174,7 @@ export default function QuickAdd({ userId, monthlyIncome }) {
           </button>
         </div>
         {message(incomeMsg)}
-      </form>
+      </Card>
     </div>
   );
 }

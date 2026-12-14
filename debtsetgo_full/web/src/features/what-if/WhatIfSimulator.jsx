@@ -117,7 +117,7 @@ function SaveVsInvest({ userId }) {
         0–20% for investing.
       </p>
 
-      <div className="tax-form">
+      <div className="stacked-form">
         <label>
           Initial Amount (optional)
           <input
@@ -178,7 +178,7 @@ function SaveVsInvest({ userId }) {
       </div>
 
       {result && (
-        <div className="tax-result">
+        <div className="result-card">
           {result.profile && (
             <p>
               Simulation for <strong>{result.profile.fullName || "you"}</strong>
@@ -223,7 +223,7 @@ function SaveVsInvest({ userId }) {
             </div>
           </div>
 
-          <p className="tax-note">
+          <p className="small-note">
             Compared to saving only:
             <br />• If investing returns {formatPct(result.input.investMinRate)} per year (very conservative), you end
             with <strong>${(result.investingMin.finalBalance - result.saving.finalBalance).toFixed(2)}</strong> more
@@ -233,7 +233,7 @@ function SaveVsInvest({ userId }) {
             just saving.
           </p>
 
-          <p className="tax-note">{result.note}</p>
+          <p className="small-note">{result.note}</p>
         </div>
       )}
     </div>

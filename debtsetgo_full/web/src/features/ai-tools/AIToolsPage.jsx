@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Sparkles, Calculator, TrendingUp, BookOpen, MessageCircle, Brain } from "lucide-react";
 import DemoBadge from "../../components/DemoBadge";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
 
 // Tools that are still rule-based / not real AI yet get a DEMO badge.
 const DEMO_TOOLS = new Set(["tax-advisor", "investments", "what-if", "ai-mistakes"]);
@@ -95,9 +97,9 @@ export default function AIToolsPage() {
         {tools.map((tool) => {
           const Icon = tool.icon;
           return (
-            <div
+            <Card
               key={tool.id}
-              className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-green-300 transition-all cursor-pointer"
+              className="hover:shadow-md hover:border-green-300 transition-all cursor-pointer"
               onClick={() => navigate(tool.route)}
             >
               <div
@@ -108,8 +110,8 @@ export default function AIToolsPage() {
               <h3 className="text-xl font-semibold text-slate-900 mb-2">{tool.title}</h3>
               {DEMO_TOOLS.has(tool.id) && <DemoBadge variant="work" size="sm" className="mb-2" />}
               <p className="text-slate-600 text-sm leading-relaxed">{tool.description}</p>
-              <button
-                className="mt-4 w-full px-4 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              <Button
+                className="mt-4 w-full px-4 py-2.5 flex items-center justify-center gap-2"
                 onClick={(e) => {
                   e.stopPropagation();
                   navigate(tool.route);
@@ -117,8 +119,8 @@ export default function AIToolsPage() {
               >
                 <span>Open tool</span>
                 <span>→</span>
-              </button>
-            </div>
+              </Button>
+            </Card>
           );
         })}
       </div>

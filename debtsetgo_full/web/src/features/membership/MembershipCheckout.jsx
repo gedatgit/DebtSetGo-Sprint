@@ -4,6 +4,7 @@ import { useState } from "react";
 import { purchaseMembership } from "../../api";
 import { CreditCard, Lock, CheckCircle } from "lucide-react";
 import DemoBadge, { DemoNotice } from "../../components/DemoBadge";
+import Card from "../../components/Card";
 
 const PLAN_NAMES = {
   "1_month": "Monthly Plan",
@@ -145,7 +146,7 @@ export default function MembershipCheckout({ userId }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Payment Form */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          <Card>
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                 <CreditCard className="w-6 h-6 text-blue-600" />
@@ -238,12 +239,12 @@ export default function MembershipCheckout({ userId }) {
                 {loading ? "Processing Payment..." : `Pay ${PLAN_PRICES[planFromState]}`}
               </button>
             </form>
-          </div>
+          </Card>
         </div>
 
         {/* Order Summary */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 sticky top-6">
+          <Card className="sticky top-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Order Summary</h3>
 
             <div className="space-y-4">
@@ -272,7 +273,7 @@ export default function MembershipCheckout({ userId }) {
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

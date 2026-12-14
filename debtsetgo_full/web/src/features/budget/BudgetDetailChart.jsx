@@ -18,6 +18,7 @@ import {
   UNBUDGETED_COLOR,
   UNBUDGETED_LABEL,
 } from "../../shared/budget";
+import Button from "../../components/Button";
 
 const RANGES = [
   { id: "month", label: "One month" },
@@ -200,9 +201,9 @@ export default function BudgetDetailChart({
             Budget vs Actual {focus ? `· ${focus}` : "by Category"}
           </h3>
         </div>
-        <button onClick={onEditBudgets} className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-700">
+        <Button variant="link" onClick={onEditBudgets} className="mt-3">
           Edit budgets →
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
@@ -313,12 +314,9 @@ export default function BudgetDetailChart({
           <p className="mb-2">
             {focus ? `${focus} has no budget in this period.` : "You haven't set any budgets for this period yet."}
           </p>
-          <button
-            onClick={onEditBudgets}
-            className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700"
-          >
+          <Button onClick={onEditBudgets} className="px-4 py-2 text-sm">
             Set a budget
-          </button>
+          </Button>
         </div>
       )}
     </>

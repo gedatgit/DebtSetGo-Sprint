@@ -600,7 +600,7 @@ export default function AIMistakeLearner() {
       {error && <p className="error-message">{error}</p>}
 
       {result && (
-        <div className="tax-result" style={{ marginTop: "16px" }}>
+        <div className="result-card" style={{ marginTop: "16px" }}>
           {result.mistakes.length === 0 ? (
             <p>
               We did not detect strong negative patterns from your answers. Keep building good habits and reviewing your
@@ -623,7 +623,7 @@ export default function AIMistakeLearner() {
                   </li>
                 ))}
               </ul>
-              <p className="tax-note">
+              <p className="small-note">
                 This tool uses simple rule-based logic, not real psychological profiling. Use it as a reflection guide,
                 not a judgment.
               </p>

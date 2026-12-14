@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { streamAICreditCoach } from "../../api";
 import CoachRounds from "./CoachRounds";
+import Button from "../../components/Button";
 
 // Why the page shows rule-based tips instead of AI ones (server: routes/ai.js → reason).
 // Always shown, so nobody mistakes the basic tips for AI advice.
@@ -310,7 +311,7 @@ export default function AICreditCoach({ userId }) {
         Get your top priorities for building credit, and see how each change could help over the next year.
       </p>
 
-      <div className="tax-form">
+      <div className="stacked-form">
         <label>
           Do you currently have at least one credit card?
           <select value={hasCard} onChange={(e) => setHasCard(e.target.value)}>
@@ -359,12 +360,9 @@ export default function AICreditCoach({ userId }) {
                 : "Thinking… (this might take a few seconds)"}
           </button>
           {result && !loading && (
-            <button
-              onClick={handleReset}
-              className="mt-3 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold"
-            >
+            <Button variant="outline" onClick={handleReset} className="mt-3 px-4 py-2">
               Reset
-            </button>
+            </Button>
           )}
         </div>
         {result && savedAt && !loading && (
@@ -389,7 +387,7 @@ export default function AICreditCoach({ userId }) {
       </div>
 
       {result && (
-        <div className="tax-result space-y-6">
+        <div className="result-card space-y-6">
           <div>
             <SourceLabel source={result.source} reason={result.reason} />
             <p className="mt-3 mb-3 text-base leading-relaxed text-slate-800">{result.summary}</p>
@@ -472,7 +470,7 @@ export default function AICreditCoach({ userId }) {
             onChange={saveRounds}
           />
 
-          <p className="tax-note">{result.disclaimer}</p>
+          <p className="small-note">{result.disclaimer}</p>
         </div>
       )}
     </div>

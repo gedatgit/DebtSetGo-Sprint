@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { streamCreditCoachRound } from "../../api";
+import Button from "../../components/Button";
 
 // "All tips" with "I can do this" / "I can't do this" buttons. The tips marked
 // "can't" go to the AI, which suggests 1–3 other options; this repeats for up to
@@ -235,14 +236,15 @@ export default function CoachRounds({ answers, tips, initial, onChange }) {
               {loading ? busyText : goesToFinal ? "Submit and get my final plan" : "Submit"}
             </button>
             {!goesToFinal && !loading && steps.length > 1 && (
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 disabled={!allMarked}
                 onClick={() => submit(true)}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="px-4 py-2"
               >
                 Stop here and get my final plan
-              </button>
+              </Button>
             )}
           </div>
           {!allMarked && !loading && (

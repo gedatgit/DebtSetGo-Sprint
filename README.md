@@ -8,10 +8,33 @@ DebtSetGo is an AI-powered personal finance platform built to help college stude
 The system uses smart analytics and automation to help users build financial literacy and avoid costly mistakes.
 
 Will be deployed soon
+## AI coach walk through
+The AI coach uses Gemini, it will walk with you to create a plan that is best fit for you. It is partially interactive, asking you to make choices while it make decisions and giving you more as you go through it.
+Gemini takes these under consideration
+- Your choices above
+- Uses your spending habits
+- Your budget
+ 
+![Credit coach landing](AI_landing_loadingDebtSetGo.png)
+By selecting your practice and habits, You are now able to generate a custom plan to improve your credit score.
+The app has a fallback model, and if the fall back model fails as well you will get a hardcoded plan tagged as not AI.
+
+### Priorities and tools
+![Priorities](Priorities_DebtSetGo.png)
+It replies with things you should prioritize and points you to tools already available in this Web App
+
+
+### Charts and tips
+![Charts and tips](tips_and_chart_DebtSetGo.png)
+- The charts do not show your credit score, it is simply a helpful guide of how much you can improve your score on a scale of 0 to a 100.
+- From the list of tips you are able to select which you can do and which you can't to improve your score.
+- Based on your answers you will get further options
+
+![FinalPlan](AI_finalPlan_DebtSetGo.png)
+- You will get a final plan based on your answers, habit, and practice.
+
 
 ## Where things are
-
-The app is in `debtsetgo_full/`. Planning notes and sprint reports are in `docs/` (kept local, not in git).
 
 ```text
 debtsetgo_full/
@@ -37,7 +60,8 @@ debtsetgo_full/
         ├── App.jsx           every page's address (route)
         ├── api.js            every call to the server
         ├── styles.css        global styles
-        ├── components/       pieces shared by many pages: Navbar, Logo, DemoBadge
+        ├── components/       pieces shared by many pages: Button, Card, Field (Label, Input,
+        │                     Select), Navbar, Logo, DemoBadge
         ├── shared/           shared helpers: budget categories, income, chart month axes
         ├── features/         one folder per part of the app:
         │   ├── dashboard/    /app        DashboardOverview, QuickAdd
@@ -55,16 +79,6 @@ debtsetgo_full/
 
 Common edits:
 
-| To change...                         | Look in                                             |
-| ------------------------------------ | --------------------------------------------------- |
-| a page                               | `web/src/features/<page>/`                          |
-| what the Credit Coach AI is told     | `server/ai/prompts/`                                |
-| how the AI's answer is checked       | `server/ai/tools/creditCoach.js`, `coachRounds.js`  |
-| the tool buttons in "top priorities" | `server/ai/tools/appTools.js`                       |
-| spending categories                  | `web/src/shared/budget.js`                          |
-| an /api endpoint                     | `server/routes/<area>.js` (paths in `server/app.js`) |
-| database tables                      | `mysql_init.sql` and `migrations/`                  |
-| AI provider, model or keys           | `debtsetgo_full/.env` (see `.env.example`)          |
 
 ## First-time setup
 The real settings files (`.env`) hold passwords and keys, so they are not in git.

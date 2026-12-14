@@ -153,7 +153,7 @@ export default function CardPayoff({ userId }) {
         only the minimum.
       </p>
 
-      <div className="tax-form">
+      <div className="stacked-form">
         <label>
           Balance owed ($)
           <input
@@ -217,7 +217,7 @@ export default function CardPayoff({ userId }) {
       </div>
 
       {result && (
-        <div className="tax-result">
+        <div className="result-card">
           {!result.coversInterest && (
             <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
               This payment doesn't cover the interest and new charges, so the balance keeps growing. Pay more or stop
@@ -238,7 +238,7 @@ export default function CardPayoff({ userId }) {
             />
           </div>
 
-          <p className="tax-note">
+          <p className="small-note">
             {result.interestSaved != null && result.interestSaved > 0 && (
               <>
                 Paying {money(result.input.payment)} instead of the minimum saves{" "}
@@ -335,7 +335,7 @@ export default function CardPayoff({ userId }) {
             ))}
           </div>
 
-          <p className="tax-note">{result.note}</p>
+          <p className="small-note">{result.note}</p>
         </div>
       )}
     </>

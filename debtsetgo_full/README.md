@@ -114,7 +114,8 @@ debtsetgo_full/
         ├── App.jsx           every page's address (route)
         ├── api.js            every call to the server
         ├── styles.css        global styles
-        ├── components/       pieces shared by many pages: Navbar, Logo, DemoBadge
+        ├── components/       pieces shared by many pages: Button, Card, Field (Label, Input,
+        │                     Select), Navbar, Logo, DemoBadge
         ├── shared/           shared helpers: budget categories, income, chart month axes
         ├── features/         one folder per part of the app:
         │   ├── dashboard/    /app        DashboardOverview, QuickAdd
@@ -138,6 +139,7 @@ Common edits:
 | what the Credit Coach AI is told     | `server/ai/prompts/`                                |
 | how the AI's answer is checked       | `server/ai/tools/creditCoach.js`, `coachRounds.js`  |
 | the tool buttons in "top priorities" | `server/ai/tools/appTools.js`                       |
+| the look of buttons, cards or fields | `web/src/components/Button.jsx`, `Card.jsx`, `Field.jsx` |
 | spending categories                  | `web/src/shared/budget.js`                          |
 | an /api endpoint                     | `server/routes/<area>.js` (paths in `server/app.js`) |
 | database tables                      | `mysql_init.sql` and `migrations/`                  |

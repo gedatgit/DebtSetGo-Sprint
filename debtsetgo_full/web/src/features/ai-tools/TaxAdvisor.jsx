@@ -45,7 +45,7 @@ export default function TaxAdvisor({ userId }) {
         Estimate your state tax and potential refund based on your income and location.
       </p>
 
-      <div className="tax-form">
+      <div className="stacked-form">
         <label>
           Annual Income (before tax)
           <input
@@ -78,7 +78,7 @@ export default function TaxAdvisor({ userId }) {
       </div>
 
       {result && (
-        <div className="tax-result">
+        <div className="result-card">
           <h3>Estimate for {result.state || "your state"}</h3>
           <p>
             <strong>Annual Income:</strong> ${result.annualIncome.toFixed(2)}
@@ -93,7 +93,7 @@ export default function TaxAdvisor({ userId }) {
             <strong>Estimated Refund / Amount Due:</strong>{" "}
             <span style={{ color: result.refund >= 0 ? "green" : "red" }}>${result.refund.toFixed(2)}</span>
           </p>
-          <p className="tax-note">
+          <p className="small-note">
             * Positive value means you may receive a refund. Negative value means you may owe additional tax.
           </p>
         </div>

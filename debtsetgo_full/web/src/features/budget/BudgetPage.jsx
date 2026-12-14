@@ -12,6 +12,9 @@ import {
   spentByCategory,
   BUDGETS_UPDATED,
 } from "../../shared/budget";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
+import { Label, Input, Select } from "../../components/Field";
 
 const HISTORY_MONTHS = 12;
 
@@ -127,7 +130,7 @@ export default function BudgetPage({ userId }) {
       </div>
 
       {/* Set a budget */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <h2 className="text-xl font-semibold text-slate-900 mb-1">Set a Budget</h2>
         <p className="text-sm text-slate-500 mb-4">
           A budget applies from its starting month until you change it, so earlier months keep the budget they had.
@@ -135,65 +138,53 @@ export default function BudgetPage({ userId }) {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category *</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-              >
+              <Label>Category *</Label>
+              <Select value={category} onChange={(e) => setCategory(e.target.value)}>
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Monthly amount *</label>
-              <input
+              <Label>Monthly amount *</Label>
+              <Input
                 type="number"
                 step="0.01"
                 min="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Starting month</label>
-              <select
-                value={startMonth}
-                onChange={(e) => setStartMonth(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-              >
+              <Label>Starting month</Label>
+              <Select value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
                 {monthOptions().map((m) => (
                   <option key={m} value={m}>
                     {monthLabel(m)}
                     {m === thisMonth ? " (this month)" : ""}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="mt-3 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
+            <Button type="submit" disabled={saving} className="mt-3 px-6 py-2">
               {saving ? "Saving..." : "Save Budget"}
-            </button>
+            </Button>
             {message && (
               <span className={`text-sm ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</span>
             )}
           </div>
         </form>
-      </div>
+      </Card>
 
       {/* Budget vs spending for one month */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-xl font-semibold text-slate-900">Budget vs Spending</h2>
           <select
@@ -284,10 +275,10 @@ export default function BudgetPage({ userId }) {
             <p className="text-sm text-slate-500">Set a budget above to get started</p>
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Budget changes */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <h2 className="text-xl font-semibold text-slate-900 mb-4">Budget Changes</h2>
         {history.length > 0 ? (
           <ul className="divide-y divide-slate-100">
@@ -309,7 +300,7 @@ export default function BudgetPage({ userId }) {
         ) : (
           <p className="text-sm text-slate-500">No budgets yet.</p>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

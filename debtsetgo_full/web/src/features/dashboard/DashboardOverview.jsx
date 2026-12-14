@@ -11,6 +11,8 @@ import { loadIncome, incomeForMonth, monthKey, INCOME_UPDATED } from "../../shar
 import { loadBudgets, BUDGETS_UPDATED } from "../../shared/budget";
 import BudgetUsagePie, { SpendingPie } from "../budget/BudgetUsagePie";
 import BudgetDetailChart from "../budget/BudgetDetailChart";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
 
 const CHART_MONTHS = 6;
 const RECENT_COUNT = 5;
@@ -155,7 +157,7 @@ export default function DashboardOverview({ userId, userName }) {
       {/* Charts - Only Expense Graphs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Income vs Expenses Trend, or (after "Detailed view") budget vs actual in its place */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+        <Card>
           {showDetail ? (
             <BudgetDetailChart
               transactions={transactions}
@@ -219,7 +221,7 @@ export default function DashboardOverview({ userId, userName }) {
               </button>
             </>
           )}
-        </div>
+        </Card>
 
         {/* Spending by category; in the detailed view, how much of the budget is used
             (click a category for its own pie) */}
@@ -238,7 +240,7 @@ export default function DashboardOverview({ userId, userName }) {
       </div>
 
       {/* Recent transactions (the same ones the chart above is built from) */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+      <Card>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-semibold text-slate-900">Recent Transactions</h3>
           <button
@@ -267,18 +269,15 @@ export default function DashboardOverview({ userId, userName }) {
         ) : (
           <p className="text-sm text-slate-500">No transactions in the last {CHART_MONTHS} months yet.</p>
         )}
-      </div>
+      </Card>
 
       {/* AI Tools Section */}
       <div className="mt-8">
         <div className="flex items-center gap-4 mb-4">
           <h2 className="text-2xl font-bold text-slate-900 whitespace-nowrap">AI Tools</h2>
-          <button
-            onClick={() => navigate("/ai-tools")}
-            className="mt-3 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
-          >
+          <Button onClick={() => navigate("/ai-tools")} className="mt-3 px-4 py-2 text-sm whitespace-nowrap">
             Explore more tools
-          </button>
+          </Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[

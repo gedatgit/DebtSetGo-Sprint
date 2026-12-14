@@ -10,6 +10,8 @@
 import { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { budgetsForMonth, spentByCategory, colorFor, UNBUDGETED_COLOR, UNBUDGETED_LABEL } from "../../shared/budget";
+import Card from "../../components/Card";
+import Button from "../../components/Button";
 
 const LEFT_COLOR = "#e2e8f0";
 const OVER_COLOR = "#dc2626";
@@ -62,7 +64,7 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
           { name: "Left", value: budget - used, fill: LEFT_COLOR },
         ];
     return (
-      <Card
+      <TitledCard
         title={`${focus} Budget`}
         subtitle={`(${monthName})`}
         action={<LinkButton onClick={() => onFocus(null)}>← All budgets</LinkButton>}
@@ -79,7 +81,7 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
             value: `${money(s.value)} (${pct(s.value, Math.max(budget, used))}%)`,
           }))}
         />
-      </Card>
+      </TitledCard>
     );
   }
 
@@ -91,7 +93,7 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
   ];
   const over = totalSpent > totalBudget;
   return (
-    <Card title="Budget Used" subtitle={`(${monthName})`}>
+    <TitledCard title="Budget Used" subtitle={`(${monthName})`}>
       <Donut
         slices={slices}
         centre={`${pct(totalSpent, totalBudget)}%`}
@@ -127,7 +129,7 @@ export default function BudgetUsagePie({ transactions, budgetHistory, month, foc
           {money(unbudgeted)} in categories without a budget (not part of this pie).
         </p>
       )}
-    </Card>
+    </TitledCard>
   );
 }
 
@@ -142,7 +144,7 @@ export function SpendingPie({ transactions, month, children }) {
     [transactions, month]
   );
   return (
-    <Card title="Spending by Category" subtitle="(this month)">
+    <TitledCard title="Spending by Category" subtitle="(this month)">
       {data.length > 0 ? (
         <>
           <ResponsiveContainer width="100%" height={260}>
@@ -179,13 +181,14 @@ export function SpendingPie({ transactions, month, children }) {
         </div>
       )}
       {children}
-    </Card>
+    </TitledCard>
   );
 }
 
-function Card({ title, subtitle, action, children }) {
+/** A Card with a title row (title, gray subtitle, optional action on the right). */
+function TitledCard({ title, subtitle, action, children }) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+    <Card>
       <div className="flex items-center justify-between gap-2 mb-2">
         <h3 className="text-lg font-semibold text-slate-900">
           {title} <span className="text-sm font-normal text-slate-500">{subtitle}</span>
@@ -193,15 +196,15 @@ function Card({ title, subtitle, action, children }) {
         {action}
       </div>
       {children}
-    </div>
+    </Card>
   );
 }
 
 function LinkButton({ onClick, children }) {
   return (
-    <button onClick={onClick} className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-700">
+    <Button variant="link" onClick={onClick} className="mt-3">
       {children}
-    </button>
+    </Button>
   );
 }
 
